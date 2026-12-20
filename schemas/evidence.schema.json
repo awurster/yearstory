@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "YearStory private evidence ledger",
+  "type": "object",
+  "properties": {
+    "year": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2200
+    },
+    "timezone": {
+      "type": "string"
+    },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "rangeStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "rangeEndExclusive": {
+            "type": "string",
+            "format": "date"
+          },
+          "state": {
+            "enum": [
+              "complete",
+              "partial",
+              "unavailable",
+              "not-authorized"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "rangeStart",
+          "rangeEndExclusive",
+          "state",
+          "notes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "chatgpt",
+                  "claude",
+                  "calendar",
+                  "gmail",
+                  "photos",
+                  "timeline",
+                  "manual",
+                  "other"
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "ref"
+            ],
+            "additionalProperties": false
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "eventDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "datePrecision": {
+            "enum": [
+              "day",
+              "month",
+              "season",
+              "year",
+              "unknown"
+            ]
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "reported",
+              "inferred",
+              "planned",
+              "contradicted"
+            ]
+          },
+          "sensitivity": {
+            "enum": [
+              "ordinary",
+              "personal",
+              "sensitive",
+              "restricted"
+            ]
+          },
+          "approvedForRelease": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "claim",
+          "eventDate",
+          "datePrecision",
+          "status",
+          "sensitivity",
+          "approvedForRelease"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "themes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "reported",
+              "inferred",
+              "planned",
+              "contradicted"
+            ]
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+            },
+            "uniqueItems": true
+          },
+          "photoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+            },
+            "uniqueItems": true
+          },
+          "reviewFlags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "datePrecision": {
+            "enum": [
+              "day",
+              "month",
+              "season",
+              "year",
+              "unknown"
+            ]
+          },
+          "dateLabel": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "start",
+          "end",
+          "participants",
+          "themes",
+          "status",
+          "evidenceIds",
+          "photoIds",
+          "reviewFlags"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "start": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "end": {
+                      "type": "null"
+                    }
+                  }
+                }
+              ]
+            },
+            "then": {
+              "required": [
+                "datePrecision",
+                "dateLabel"
+              ],
+              "properties": {
+                "datePrecision": {
+                  "enum": [
+                    "month",
+                    "season",
+                    "year",
+                    "unknown"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "year",
+    "timezone",
+    "coverage",
+    "records",
+    "events"
+  ],
+  "additionalProperties": false
+}

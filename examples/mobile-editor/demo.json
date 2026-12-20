@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "year": 2026,
+  "timezone": "Europe/Paris",
+  "languages": [
+    "en",
+    "es"
+  ],
+  "grouping": "seasonal",
+  "theme": {
+    "format": "editorial-web",
+    "palette": "warm-paper",
+    "lettering": "ink"
+  },
+  "cover": {
+    "en": {
+      "masthead": "The Year in Stories",
+      "edition": "A fictional example · 2026",
+      "byline": "An annual letter",
+      "title": "Little things,",
+      "accent": "big year.",
+      "deck": "A year of unexpected journeys, long conversations and the quiet joy of coming home.",
+      "caption": ""
+    },
+    "es": {
+      "masthead": "Un año de historias",
+      "edition": "Ejemplo ficticio · 2026",
+      "byline": "Una carta anual",
+      "title": "Pequeñas cosas,",
+      "accent": "un gran año.",
+      "deck": "Un año de viajes inesperados, largas conversaciones y la alegría tranquila de volver a casa.",
+      "caption": ""
+    }
+  },
+  "coverPhotoId": "",
+  "coverLayout": "stack",
+  "media": [],
+  "stage": "draft",
+  "modules": [
+    {
+      "id": "spring-divider",
+      "kind": "section",
+      "layout": "stack",
+      "tone": "paper",
+      "copy": {
+        "en": {
+          "title": "A season of beginnings",
+          "body": "",
+          "label": "Spring · 2026",
+          "caption": "",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        },
+        "es": {
+          "title": "Una temporada de comienzos",
+          "body": "",
+          "label": "Primavera · 2026",
+          "caption": "",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        }
+      },
+      "photoIds": [],
+      "evidenceIds": [],
+      "approved": false,
+      "link": "",
+      "statItems": [],
+      "reviewFlags": []
+    },
+    {
+      "id": "lisbon",
+      "kind": "photo",
+      "layout": "reverse",
+      "tone": "cream",
+      "copy": {
+        "en": {
+          "title": "A weekend by the water",
+          "body": "A fictional trip to Lisbon gave us a chance to slow down and spend time together.\n\nWe took the long way home after dinner, enjoying the last light of the day.",
+          "label": "April · Lisbon",
+          "caption": "Choose a real photo for this memory",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        },
+        "es": {
+          "title": "Un fin de semana junto al agua",
+          "body": "Un viaje ficticio a Lisboa nos permitió bajar el ritmo y pasar tiempo juntos.\n\nDespués de cenar, volvimos por el camino más largo para disfrutar de la última luz del día.",
+          "label": "Abril · Lisboa",
+          "caption": "Elige una foto real para este recuerdo",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        }
+      },
+      "photoIds": [],
+      "evidenceIds": [],
+      "approved": false,
+      "link": "",
+      "statItems": [],
+      "reviewFlags": []
+    },
+    {
+      "id": "autumn-divider",
+      "kind": "section",
+      "layout": "stack",
+      "tone": "paper",
+      "copy": {
+        "en": {
+          "title": "Finding our rhythm",
+          "body": "",
+          "label": "Autumn · 2026",
+          "caption": "",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        },
+        "es": {
+          "title": "Encontrando nuestro ritmo",
+          "body": "",
+          "label": "Otoño · 2026",
+          "caption": "",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        }
+      },
+      "photoIds": [],
+      "evidenceIds": [],
+      "approved": false,
+      "link": "",
+      "statItems": [],
+      "reviewFlags": []
+    },
+    {
+      "id": "brussels",
+      "kind": "text",
+      "layout": "split",
+      "tone": "paper",
+      "copy": {
+        "en": {
+          "title": "Old streets, new memories",
+          "body": "In this fictional story, a train trip to Brussels became a reminder that the best part of a journey is often the people we share it with.",
+          "label": "September · Brussels",
+          "caption": "",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        },
+        "es": {
+          "title": "Viejas calles, nuevos recuerdos",
+          "body": "En esta historia ficticia, un viaje en tren a Bruselas nos recordó que lo mejor de un viaje suele ser la gente con quien lo compartimos.",
+          "label": "Septiembre · Bruselas",
+          "caption": "",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        }
+      },
+      "photoIds": [],
+      "evidenceIds": [],
+      "approved": false,
+      "link": "",
+      "statItems": [],
+      "reviewFlags": []
+    },
+    {
+      "id": "closing-note",
+      "kind": "closing",
+      "layout": "stack",
+      "tone": "cream",
+      "copy": {
+        "en": {
+          "title": "Here's to the next chapter",
+          "body": "May the coming year bring time for the people and places we love.",
+          "label": "December",
+          "caption": "",
+          "quote": "",
+          "signature": "Warm wishes",
+          "linkLabel": ""
+        },
+        "es": {
+          "title": "Por el próximo capítulo",
+          "body": "Que el próximo año nos traiga tiempo para las personas y los lugares que queremos.",
+          "label": "Diciembre",
+          "caption": "",
+          "quote": "",
+          "signature": "Con cariño",
+          "linkLabel": ""
+        }
+      },
+      "photoIds": [],
+      "evidenceIds": [],
+      "approved": false,
+      "link": "",
+      "statItems": [],
+      "reviewFlags": []
+    }
+  ]
+}

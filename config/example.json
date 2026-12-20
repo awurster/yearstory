@@ -1,0 +1,88 @@
+{
+  "year": 2026,
+  "timezone": "Europe/Paris",
+  "languages": [
+    "en"
+  ],
+  "voice": "warm, first-person, conversational",
+  "grouping": {
+    "mode": "auto",
+    "hemisphere": "north"
+  },
+  "theme": {
+    "format": "editorial-web",
+    "palette": "warm-paper",
+    "typography": "serif-and-sans",
+    "density": "comfortable"
+  },
+  "sources": {
+    "chat": {
+      "enabled": false,
+      "mode": "authorized-context-or-export",
+      "topics": [
+        "travel",
+        "family",
+        "friends",
+        "milestones"
+      ],
+      "exclude_work": true
+    },
+    "calendar": {
+      "enabled": false,
+      "calendar_ids": [],
+      "exclude_work": true
+    },
+    "gmail": {
+      "enabled": false,
+      "query_topics": [
+        "personal travel",
+        "invitations",
+        "celebrations"
+      ],
+      "exclude_work": true,
+      "max_results_per_query": 100
+    },
+    "photos": {
+      "enabled": false,
+      "mode": "album-first",
+      "max_candidates_per_event": 12,
+      "max_selected_per_event": 4,
+      "include_location_metadata_in_release": false,
+      "alternate_mode": "authorized-desktop-connector",
+      "candidate_album_name": null,
+      "suggested_candidate_count": 40,
+      "scope": "selected-album-or-files",
+      "allow_public_share_links": false
+    },
+    "timeline": {
+      "enabled": false,
+      "mode": "user-provided-export"
+    },
+    "manual_notes": {
+      "enabled": true
+    }
+  },
+  "travel": {
+    "home_country": null,
+    "include_home_country": false,
+    "units": [
+      "km",
+      "mi"
+    ],
+    "exclude_transit_only": true,
+    "include_estimates": true
+  },
+  "privacy": {
+    "exclude_precise_addresses": true,
+    "exclude_sensitive_third_party_details": true,
+    "require_photo_review": true,
+    "strip_media_metadata": true
+  },
+  "publishing": {
+    "target": "auto",
+    "stage_access": "owner-only",
+    "release_access": null,
+    "publish_requires_approval": true,
+    "analytics": false
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "year": 2026,
+  "timezone": "Europe/Paris",
+  "coverage": [
+    {
+      "source": "manual",
+      "rangeStart": "2026-01-01",
+      "rangeEndExclusive": "2027-01-01",
+      "state": "partial",
+      "notes": "Fictional example with selected memories only"
+    }
+  ],
+  "records": [
+    {
+      "id": "e1",
+      "source": {
+        "type": "manual",
+        "ref": "fictional-note-1"
+      },
+      "claim": "The fictional traveler visited Lisbon in April.",
+      "eventDate": "2026-04-04",
+      "datePrecision": "day",
+      "status": "reported",
+      "sensitivity": "ordinary",
+      "approvedForRelease": true
+    },
+    {
+      "id": "e2",
+      "source": {
+        "type": "manual",
+        "ref": "fictional-note-2"
+      },
+      "claim": "We began a Saturday breakfast tradition sometime in spring.",
+      "eventDate": null,
+      "datePrecision": "season",
+      "status": "reported",
+      "sensitivity": "ordinary",
+      "approvedForRelease": true
+    }
+  ],
+  "events": [
+    {
+      "id": "spring-trip",
+      "title": "A spring weekend",
+      "start": "2026-04-04",
+      "end": "2026-04-06",
+      "city": "Lisbon",
+      "country": "PT",
+      "participants": [],
+      "themes": [
+        "travel"
+      ],
+      "status": "reported",
+      "evidenceIds": [
+        "e1"
+      ],
+      "photoIds": [],
+      "reviewFlags": []
+    },
+    {
+      "id": "breakfast",
+      "title": "Saturday breakfasts",
+      "start": null,
+      "end": null,
+      "datePrecision": "season",
+      "dateLabel": "Spring 2026",
+      "participants": [],
+      "themes": [
+        "family",
+        "home"
+      ],
+      "status": "reported",
+      "evidenceIds": [
+        "e2"
+      ],
+      "photoIds": [],
+      "reviewFlags": []
+    }
+  ]
+}

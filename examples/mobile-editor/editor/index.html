@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YearStory · Editor demo</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../app.js"></script>
+</head>
+<body data-mode="editor">
+  <header class="studio">
+    <div class="topline"><strong>YearStory <small>Studio</small></strong><span id="status" role="status" aria-live="polite">Loading…</span></div>
+    <div class="toolbar">
+      <a class="reader-link" href="../">Read sample</a>
+      <button id="mode" aria-pressed="false">Preview</button>
+      <button id="undo" disabled>Undo</button>
+      <button id="settings" aria-controls="panel" aria-expanded="false">Modules &amp; layout</button>
+      <label class="sr-only" for="locale">Story language</label><select id="locale"></select>
+    </div>
+    <p class="hint">Fictional, local-only demo. Tap story text to edit. Use JSON backup to keep a copy. Do not enter sensitive content.</p>
+    <section id="panel" hidden aria-label="Story controls">
+      <div class="controls">
+        <label>Theme<select id="palette"><option value="warm-paper">Warm paper</option><option value="ink">Ink</option><option value="pine">Pine</option><option value="wine">Wine</option></select></label>
+        <label>Headlines<select id="lettering"><option value="ink">Ink</option><option value="shadow-black">White + black shadow</option><option value="shadow-wine">White + wine shadow</option><option value="shadow-pine">White + pine shadow</option></select></label>
+        <label>Module<select id="module"></select></label>
+        <label>Position<select id="layout"><option value="stack">Stack</option><option value="split">Photo right</option><option value="reverse">Photo left</option><option value="full">Full width</option></select></label>
+        <label>Background<select id="tone"><option value="paper">Paper</option><option value="cream">Tint</option><option value="dark">Dark</option></select></label>
+        <label>Add module<select id="kind"><option value="text">Text</option><option value="section">Section</option><option value="photo">Photo</option><option value="gallery">Gallery</option><option value="quote">Quote</option><option value="stats">Stats</option><option value="closing">Closing</option></select></label>
+      </div>
+      <div class="toolbar"><button id="up">Move up</button><button id="down">Move down</button><button id="remove">Remove</button><button id="add">Add module</button></div>
+      <div class="toolbar"><button id="reset">Reset demo</button><button id="export">Export JSON</button><button id="import">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+    </section>
+  </header>
+  <main id="story" aria-label="Annual story"></main>
+  <noscript>Enable JavaScript to use this local editor.</noscript>
+</body>
+</html>

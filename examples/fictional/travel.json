@@ -1,0 +1,225 @@
+{
+  "year": 2026,
+  "home_country": "FR",
+  "include_home_country": false,
+  "include_estimates": true,
+  "people": [
+    {
+      "id": "traveler",
+      "display_name": "Fictional traveler"
+    },
+    {
+      "id": "companion",
+      "display_name": "Fictional companion"
+    }
+  ],
+  "visits": [
+    {
+      "id": "v1",
+      "person_ids": [
+        "traveler",
+        "companion"
+      ],
+      "country": "PT",
+      "city": "Lisbon",
+      "start": "2026-04-04",
+      "end": "2026-04-06",
+      "kind": "visit",
+      "status": "confirmed",
+      "trip_id": "trip-a",
+      "evidence_ids": [
+        "example-v1"
+      ]
+    },
+    {
+      "id": "v2",
+      "person_ids": [
+        "traveler"
+      ],
+      "country": "PT",
+      "city": "Lisbon",
+      "start": "2026-04-05",
+      "end": "2026-04-06",
+      "kind": "visit",
+      "status": "confirmed",
+      "trip_id": "trip-a",
+      "evidence_ids": [
+        "example-v2"
+      ]
+    },
+    {
+      "id": "v3",
+      "person_ids": [
+        "traveler"
+      ],
+      "country": "FR",
+      "city": "Paris",
+      "start": "2026-04-06",
+      "end": "2026-04-07",
+      "kind": "residence",
+      "status": "confirmed",
+      "trip_id": "trip-a",
+      "evidence_ids": [
+        "example-v3"
+      ]
+    },
+    {
+      "id": "v4",
+      "person_ids": [
+        "traveler"
+      ],
+      "country": "DE",
+      "city": "Frankfurt",
+      "start": "2026-04-04",
+      "end": "2026-04-04",
+      "kind": "transit",
+      "status": "confirmed",
+      "trip_id": "trip-a",
+      "evidence_ids": [
+        "example-v4"
+      ]
+    },
+    {
+      "id": "v5",
+      "person_ids": [
+        "traveler"
+      ],
+      "country": "ES",
+      "city": "Madrid",
+      "start": "2026-07-01",
+      "end": "2026-07-04",
+      "kind": "visit",
+      "status": "planned",
+      "trip_id": "trip-plan",
+      "evidence_ids": [
+        "example-v5"
+      ]
+    },
+    {
+      "id": "v6",
+      "person_ids": [
+        "traveler"
+      ],
+      "country": "BE",
+      "city": "Brussels",
+      "start": "2026-09-10",
+      "end": "2026-09-12",
+      "kind": "visit",
+      "status": "confirmed",
+      "trip_id": "trip-b",
+      "evidence_ids": [
+        "example-v6"
+      ]
+    }
+  ],
+  "legs": [
+    {
+      "id": "l1",
+      "person_ids": [
+        "traveler",
+        "companion"
+      ],
+      "depart": "2026-04-04",
+      "arrive": "2026-04-04",
+      "origin": "Paris",
+      "destination": "Lisbon",
+      "mode": "air",
+      "status": "confirmed",
+      "trip_id": "trip-a",
+      "evidence_ids": [
+        "example-l1"
+      ],
+      "origin_coords": [
+        48.8566,
+        2.3522
+      ],
+      "destination_coords": [
+        38.7223,
+        -9.1393
+      ]
+    },
+    {
+      "id": "l2",
+      "person_ids": [
+        "traveler",
+        "companion"
+      ],
+      "depart": "2026-04-06",
+      "arrive": "2026-04-06",
+      "origin": "Lisbon",
+      "destination": "Paris",
+      "mode": "air",
+      "status": "confirmed",
+      "trip_id": "trip-a",
+      "evidence_ids": [
+        "example-l2"
+      ],
+      "origin_coords": [
+        38.7223,
+        -9.1393
+      ],
+      "destination_coords": [
+        48.8566,
+        2.3522
+      ]
+    },
+    {
+      "id": "l3",
+      "person_ids": [
+        "traveler"
+      ],
+      "depart": "2026-09-10",
+      "arrive": "2026-09-10",
+      "origin": "Paris",
+      "destination": "Brussels",
+      "mode": "rail",
+      "status": "confirmed",
+      "trip_id": "trip-b",
+      "evidence_ids": [
+        "example-l3"
+      ],
+      "measured_km": 307,
+      "measurement": "fictional verified route record"
+    },
+    {
+      "id": "l4",
+      "person_ids": [
+        "traveler"
+      ],
+      "depart": "2026-09-12",
+      "arrive": "2026-09-12",
+      "origin": "Brussels",
+      "destination": "Paris",
+      "mode": "rail",
+      "status": "confirmed",
+      "trip_id": "trip-b",
+      "evidence_ids": [
+        "example-l4"
+      ]
+    },
+    {
+      "id": "l5",
+      "person_ids": [
+        "traveler"
+      ],
+      "depart": "2026-07-01",
+      "arrive": "2026-07-01",
+      "origin": "Paris",
+      "destination": "Madrid",
+      "mode": "air",
+      "status": "planned",
+      "trip_id": "trip-plan",
+      "evidence_ids": [
+        "example-l5"
+      ],
+      "origin_coords": [
+        48.8566,
+        2.3522
+      ],
+      "destination_coords": [
+        40.4168,
+        -3.7038
+      ]
+    }
+  ]
+}

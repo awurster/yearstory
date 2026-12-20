@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Normalized travel ledger (private)",
+  "type": "object",
+  "properties": {
+    "year": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2200
+    },
+    "home_country": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "include_home_country": {
+      "type": "boolean"
+    },
+    "include_estimates": {
+      "type": "boolean"
+    },
+    "people": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+          },
+          "display_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "display_name"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "visits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+          },
+          "person_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "city": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "enum": [
+              "visit",
+              "residence",
+              "transit"
+            ]
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "possible",
+              "planned",
+              "cancelled"
+            ]
+          },
+          "trip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "person_ids",
+          "country",
+          "start",
+          "end",
+          "kind",
+          "status",
+          "evidence_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "legs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+          },
+          "person_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "depart": {
+            "type": "string",
+            "format": "date"
+          },
+          "arrive": {
+            "type": "string",
+            "format": "date"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "air",
+              "rail",
+              "car",
+              "bus",
+              "ferry",
+              "walk",
+              "bike",
+              "other"
+            ]
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "possible",
+              "planned",
+              "cancelled"
+            ]
+          },
+          "trip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+          },
+          "measured_km": {
+            "type": "number",
+            "minimum": 0
+          },
+          "measurement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "origin_coords": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
+            ]
+          },
+          "destination_coords": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "person_ids",
+          "depart",
+          "arrive",
+          "origin",
+          "destination",
+          "mode",
+          "status",
+          "evidence_ids"
+        ],
+        "additionalProperties": false,
+        "dependentRequired": {
+          "measured_km": [
+            "measurement"
+          ],
+          "origin_coords": [
+            "destination_coords"
+          ],
+          "destination_coords": [
+            "origin_coords"
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "year",
+    "home_country",
+    "include_home_country",
+    "include_estimates",
+    "people",
+    "visits",
+    "legs"
+  ],
+  "additionalProperties": false
+}

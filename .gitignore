@@ -1,0 +1,27 @@
+# Personal data (never commit)
+private/
+data/
+drafts/
+releases/
+exports/
+output/
+media/
+photos/
+.env
+.env.*
+!.env.example
+config/local.json
+*.token
+*.pem
+*.key
+credentials*.json
+*.sqlite
+*.sqlite3
+*.db
+# Build/cache
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/

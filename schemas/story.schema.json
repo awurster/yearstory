@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "YearStory canonical private story",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2200
+    },
+    "timezone": {
+      "type": "string"
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "grouping": {
+      "enum": [
+        "seasonal",
+        "monthly",
+        "event-led",
+        "thematic"
+      ]
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "enum": [
+            "editorial-web",
+            "photo-journal",
+            "festive-letter",
+            "print"
+          ]
+        },
+        "palette": {
+          "enum": [
+            "warm-paper",
+            "ink",
+            "pine",
+            "wine"
+          ]
+        },
+        "lettering": {
+          "enum": [
+            "ink",
+            "shadow-black",
+            "shadow-wine",
+            "shadow-pine"
+          ]
+        }
+      },
+      "required": [
+        "format",
+        "palette",
+        "lettering"
+      ],
+      "additionalProperties": false
+    },
+    "cover": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+      },
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "masthead": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "edition": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "byline": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "accent": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "deck": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "title",
+          "deck"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "coverPhotoId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+        },
+        {
+          "const": ""
+        }
+      ]
+    },
+    "coverLayout": {
+      "enum": [
+        "split",
+        "reverse",
+        "stack",
+        "full"
+      ]
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+          },
+          "src": {
+            "type": "string",
+            "minLength": 1
+          },
+          "alt": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+            }
+          },
+          "approved": {
+            "type": "boolean"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "src",
+          "alt",
+          "approved"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+          },
+          "kind": {
+            "enum": [
+              "section",
+              "text",
+              "photo",
+              "gallery",
+              "quote",
+              "stats",
+              "closing"
+            ]
+          },
+          "layout": {
+            "enum": [
+              "split",
+              "reverse",
+              "stack",
+              "full"
+            ]
+          },
+          "tone": {
+            "enum": [
+              "paper",
+              "cream",
+              "dark"
+            ]
+          },
+          "copy": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+            },
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "quote": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "caption": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "signature": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "linkLabel": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "body": {
+                  "type": "string",
+                  "maxLength": 10000
+                }
+              },
+              "required": [
+                "title",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "photoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+            },
+            "uniqueItems": true
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+            },
+            "uniqueItems": true
+          },
+          "link": {
+            "type": "string",
+            "pattern": "^(https://.*)?$"
+          },
+          "statItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "string"
+                  ]
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "method": {
+                  "type": "string"
+                },
+                "certainty": {
+                  "enum": [
+                    "measured",
+                    "estimated",
+                    "mixed",
+                    "count",
+                    "unknown"
+                  ]
+                }
+              },
+              "required": [
+                "label",
+                "value",
+                "unit",
+                "method",
+                "certainty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reviewFlags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "layout",
+          "tone",
+          "copy",
+          "photoIds",
+          "evidenceIds",
+          "approved"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100
+    },
+    "stage": {
+      "enum": [
+        "draft",
+        "approved"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "year",
+    "timezone",
+    "languages",
+    "grouping",
+    "theme",
+    "cover",
+    "coverPhotoId",
+    "coverLayout",
+    "media",
+    "modules",
+    "stage"
+  ],
+  "additionalProperties": false
+}
