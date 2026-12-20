@@ -1,7 +1,25 @@
 // Local-only reference. No credentials, uploads, remote image requests or HTML rendering.
 const $ = id => document.getElementById(id);
 const clone = x => JSON.parse(JSON.stringify(x));
-const KEY = "yearstory-demo-v1";
+const KEY = "yearstory-demo-v1", VIEW_KEY = "yearstory-view-v1";
+const OLD_SAMPLE = "13a0c7702213c71e4b6005cea29f3ac7cd927be16cca3748401a25bc908e1786";
+const stock = new Map([
+  ["stock-spring", ["assets/spring.webp",900,1200]],
+  ["stock-summer", ["assets/summer.webp",1200,800]],
+  ["stock-autumn", ["assets/autumn.webp",1200,800]],
+  ["stock-winter", ["assets/winter.webp",960,1200]]
+]);
+const languages = {en:["EN","English"],es:["ES","Español"],de:["DE","Deutsch"],uk:["UA","Українська"]};
+let view={dark:false,mono:false,lang:"en"};
+try{const v=JSON.parse(localStorage.getItem(VIEW_KEY));if(v&&typeof v==="object") view={dark:v.dark===true,mono:v.mono===true,lang:typeof v.lang==="string"?v.lang:"en"};}catch{}
+function saveView(){try{localStorage.setItem(VIEW_KEY,JSON.stringify(view));}catch{}}
+function applyView(){
+  document.body.dataset.appearance=view.dark?"dark":"light";document.body.dataset.monochrome=String(view.mono);
+  $("appearance").textContent=view.dark?"Dark":"Light";$("appearance").setAttribute("aria-pressed",String(view.dark));
+  $("monochrome").textContent=view.mono?"B&W":"Color";$("monochrome").setAttribute("aria-pressed",String(view.mono));
+}
+async function oldSample(draft){if(!globalThis.crypto?.subtle)return false;const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(draft)));return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,"0")).join("")===OLD_SAMPLE;}
+
 const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
 const LANG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 const layouts = ["stack","split","reverse","full"];
@@ -14,7 +32,7 @@ let story, lang, preview=reader, selected="", history=[], timer, dirty=false;
 const record = x => x && typeof x === "object" && !Array.isArray(x);
 const strings = (x, fields, required) => record(x) && required.every(k=>typeof x[k]==="string") && Object.entries(x).every(([k,v])=>fields.includes(k)&&typeof v==="string"&&v.length<=(k==="body"?10000:1000));
 const ids = x => Array.isArray(x)&&x.every(v=>typeof v==="string"&&ID.test(v))&&new Set(x).size===x.length;
-const validURL = v => {try{return v==="" || (new URL(v)).protocol==="https:";}catch{return false;}};
+const validURL = v => {try{if(v==="")return true;const u=new URL(v);return v.length<=2048&&u.protocol==="https:"&&!u.username&&!u.password;}catch{return false;}};
 function validate(s){
   const assert = (ok,msg)=>{if(!ok)throw new Error(msg);};
   assert(record(s)&&s.schemaVersion===1&&Number.isInteger(s.year)&&s.year>=1900&&s.year<=2200&&typeof s.timezone==="string","Unsupported story version");
@@ -22,7 +40,7 @@ function validate(s){
   assert(["seasonal","monthly","event-led","thematic"].includes(s.grouping)&&["draft","approved"].includes(s.stage),"Invalid grouping or stage");
   assert(record(s.theme)&&["editorial-web","photo-journal","festive-letter","print"].includes(s.theme.format)&&["warm-paper","ink","pine","wine"].includes(s.theme.palette)&&["ink","shadow-black","shadow-wine","shadow-pine"].includes(s.theme.lettering),"Invalid theme");
   assert(record(s.cover)&&s.languages.every(l=>strings(s.cover[l],coverFields,["title","deck"]))&&layouts.includes(s.coverLayout),"Invalid cover");
-  assert(Array.isArray(s.media)&&s.media.every(m=>record(m)&&typeof m.id==="string"&&ID.test(m.id)&&typeof m.src==="string"&&record(m.alt)&&Object.values(m.alt).every(v=>typeof v==="string")&&typeof m.approved==="boolean"),"Invalid media");
+  assert(Array.isArray(s.media)&&s.media.length<=200&&s.media.every(m=>record(m)&&typeof m.id==="string"&&ID.test(m.id)&&typeof m.src==="string"&&m.src.length<=2048&&record(m.alt)&&Object.values(m.alt).every(v=>typeof v==="string"&&v.length<=1000)&&typeof m.approved==="boolean"),"Invalid media");
   const media=s.media.map(m=>m.id); assert(ids(media)&&typeof s.coverPhotoId==="string"&&(!s.coverPhotoId||media.includes(s.coverPhotoId)),"Invalid cover/media references");
   assert(Array.isArray(s.modules)&&s.modules.length<=100,"Invalid modules");
   assert(ids(s.modules.map(m=>m?.id)),"Duplicate or invalid module ids");
@@ -56,8 +74,16 @@ function edit(parent,tag,css,obj,key,placeholder,max=1000,owner=null){
   e.addEventListener("blur",()=>{if(before&&obj[key]!==original){obj[key]=(obj[key]??"").replace(/\r\n?/g,"\n");checkpoint(before);save();}before=null;});
   parent.append(e);return e;
 }
-function figure(copy,owner,photoIds){const f=el("figure","photo"); // Placeholder-only: deliberately never request an imported media URL.
-  f.append(el("div","frame",photoIds.length?"Photo reference • preview disabled in local demo":"Illustrative photo slot"));
+function figure(copy,owner,photoIds){
+  const f=el("figure","photo");
+  for(const id of photoIds){
+    const media=story.media.find(m=>m.id===id), known=stock.get(id);
+    // Never use imported URLs for network requests, even if marked approved.
+    if(media?.approved&&known&&media.src===known[0]){
+      const img=el("img","stock-photo");img.src=new URL(known[0],import.meta.url).href;img.alt=media.alt[lang]??media.alt.en??"";img.width=known[1];img.height=known[2];img.loading="lazy";img.decoding="async";f.append(img);
+    }else f.append(el("div","frame","Photo reference · preview disabled in local demo"));
+  }
+  if(!photoIds.length)f.append(el("div","frame","Illustrative photo slot"));
   if(!preview||copy.caption)edit(f,"figcaption","",copy,"caption","Photo caption",1000,owner);
   return f;
 }
@@ -92,9 +118,17 @@ function refreshControls(){
   $("undo").disabled=!history.length||preview;
   document.querySelectorAll(".module").forEach(e=>e.classList.toggle("selected",!preview&&$("panel").hidden===false&&e.dataset.id===selected));
 }
-function selectLanguage(){const s=$("locale");s.replaceChildren(...story.languages.map(l=>new Option(l.toUpperCase(),l)));s.value=lang;}
+function updateLanguage(){for(const b of $("locale").children)b.setAttribute("aria-pressed",String(b.dataset.lang===lang));}
+function selectLanguage(){
+  $("locale").replaceChildren(...story.languages.map(l=>{
+    const names=Object.hasOwn(languages,l)?languages[l]:[l.toUpperCase(),l], b=el("button","view-button",names[0]);
+    b.type="button";b.dataset.lang=l;b.lang=l;b.title=names[1];b.setAttribute("aria-label",names[1]);
+    b.onclick=()=>{lang=l;view.lang=l;saveView();updateLanguage();render();};return b;
+  }));updateLanguage();
+}
 function wire(){
-  $("locale").onchange=()=>{lang=$("locale").value;render();};
+  $("appearance").onclick=()=>{view.dark=!view.dark;saveView();applyView();};
+  $("monochrome").onclick=()=>{view.mono=!view.mono;saveView();applyView();};
   if(reader)return;
   $("settings").onclick=()=>{$("panel").hidden=!$("panel").hidden;$("settings").setAttribute("aria-expanded",String(!$("panel").hidden));refreshControls();};
   $("mode").onclick=()=>{preview=!preview;$("mode").textContent=preview?"Back to editing":"Preview";$("mode").setAttribute("aria-pressed",String(preview));$("panel").hidden=true;$("settings").setAttribute("aria-expanded","false");$("settings").hidden=preview;render();};
@@ -115,8 +149,8 @@ function wire(){
 }
 async function start(){
   try{const response=await fetch(reader?"demo.json":"../demo.json");if(!response.ok)throw new Error("Run the local server from README");story=validate(await response.json());
-    if(reader){status("Sample reader");}else{try{const draft=localStorage.getItem(KEY);if(draft)story=validate(JSON.parse(draft));status("Local draft ready");}catch{status("Stored draft unavailable · demo opened");}}
-    lang=story.languages[0];selectLanguage();wire();render();
+    if(reader){status("Sample reader");}else{try{const draft=localStorage.getItem(KEY);if(draft){const stored=validate(JSON.parse(draft));if(!await oldSample(stored))story=stored;}status("Local draft ready");}catch{status("Stored draft unavailable · demo opened");}}
+    lang=story.languages.includes(view.lang)?view.lang:story.languages[0];applyView();selectLanguage();wire();render();
   }catch(e){status("Unable to load story: "+e.message);}
 }
 start();

@@ -1,0 +1,16 @@
+YearStory fictional demo — stock photo credits
+
+The four bundled photos are sourced from Wikimedia Commons and are marked CC0.
+Photos are resized, cropped in the display and converted to WebP; metadata is
+stripped. The MIT code license does not replace the original image license.
+
+Spring — Some Cherry Blossoms (150152063), Mick D Kirkov
+https://commons.wikimedia.org/wiki/File:Some_Cherry_Blossoms_(150152063).jpeg
+Summer — Mediteranian sea at sunrise, Houzgouz76zof8of
+https://commons.wikimedia.org/wiki/File:Mediteranian_sea_at_sunrise.jpg
+Autumn — Autumn Forest Path with Tall Trees, Vovogov90
+https://commons.wikimedia.org/wiki/File:Autumn_Forest_Path_with_Tall_Trees.jpg
+Winter — A Winter Wonderland (241484195), Ryan Hagel
+https://commons.wikimedia.org/wiki/File:A_Winter_Wonderland_(241484195).jpeg
+
+CC0: https://creativecommons.org/publicdomain/zero/1.0/

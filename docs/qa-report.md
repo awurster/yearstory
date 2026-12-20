@@ -28,3 +28,7 @@
 | Fresh ordinary ChatGPT and Claude public-link onboarding | Pending; earlier ZIP-based onboarding simulation passed |
 
 Only synthetic test copy was entered; it was reset after testing. No user photos, private content, custom domains or existing sites were changed. The GitHub repository is public and the Pages deployment is live. This is a release candidate, with the final version tag pending the outstanding checks.
+
+## Four-season demo refresh
+
+The refreshed fictional sample includes four seasonal stories and locally bundled CC0 images, four story languages (EN/ES/DE/UA), independent display preferences and stock-path allowlisting. The existing schema validator, nine travel tests and JavaScript syntax check passed locally. A repeatable Chromium regression suite (`tools/browser_qa.py`) is included for photo loading, language switches, appearance, responsiveness, draft isolation, JSON export/import, malicious inputs, same-origin requests, preview and reset. Local browser installation was blocked by the download network; the GitHub Actions workflow runs the suite in its separate environment. See the latest Actions run for actual browser results.

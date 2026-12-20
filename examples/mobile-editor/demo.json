@@ -4,7 +4,9 @@
   "timezone": "Europe/Paris",
   "languages": [
     "en",
-    "es"
+    "es",
+    "de",
+    "uk"
   ],
   "grouping": "seasonal",
   "theme": {
@@ -30,71 +32,130 @@
       "accent": "un gran año.",
       "deck": "Un año de viajes inesperados, largas conversaciones y la alegría tranquila de volver a casa.",
       "caption": ""
+    },
+    "de": {
+      "masthead": "Das Jahr in Geschichten",
+      "edition": "Ein fiktives Beispiel · 2026",
+      "byline": "Ein Jahresbrief",
+      "title": "Kleine Dinge,",
+      "accent": "großes Jahr.",
+      "deck": "Ein Jahr voller unerwarteter Reisen, langer Gespräche und der leisen Freude am Heimkommen.",
+      "caption": ""
+    },
+    "uk": {
+      "masthead": "Рік в історіях",
+      "edition": "Вигаданий приклад · 2026",
+      "byline": "Щорічний лист",
+      "title": "Маленькі миті,",
+      "accent": "великий рік.",
+      "deck": "Рік несподіваних подорожей, довгих розмов і тихої радості повернення додому.",
+      "caption": ""
     }
   },
   "coverPhotoId": "",
   "coverLayout": "stack",
-  "media": [],
+  "media": [
+    {
+      "id": "stock-spring",
+      "src": "assets/spring.webp",
+      "alt": {
+        "en": "Pale cherry blossoms on branches",
+        "es": "Flores de cerezo claras en las ramas",
+        "de": "Helle Kirschblüten an Zweigen",
+        "uk": "Світлі квіти вишні на гілках"
+      },
+      "approved": true,
+      "width": 900,
+      "height": 1200
+    },
+    {
+      "id": "stock-summer",
+      "src": "assets/summer.webp",
+      "alt": {
+        "en": "Golden sunrise over the Mediterranean coast",
+        "es": "Amanecer dorado sobre la costa mediterránea",
+        "de": "Goldener Sonnenaufgang an der Mittelmeerküste",
+        "uk": "Золотий світанок над середземноморським узбережжям"
+      },
+      "approved": true,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "stock-autumn",
+      "src": "assets/autumn.webp",
+      "alt": {
+        "en": "A forest path lined with autumn trees",
+        "es": "Sendero forestal rodeado de árboles otoñales",
+        "de": "Waldweg mit herbstlichen Bäumen",
+        "uk": "Лісова стежка серед осінніх дерев"
+      },
+      "approved": true,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "id": "stock-winter",
+      "src": "assets/winter.webp",
+      "alt": {
+        "en": "Snow-covered mountains and steaming water",
+        "es": "Montañas nevadas y agua humeante",
+        "de": "Schneebedeckte Berge und dampfendes Wasser",
+        "uk": "Засніжені гори та вода, над якою здіймається пара"
+      },
+      "approved": true,
+      "width": 960,
+      "height": 1200
+    }
+  ],
   "stage": "draft",
   "modules": [
     {
-      "id": "spring-divider",
-      "kind": "section",
-      "layout": "stack",
-      "tone": "paper",
-      "copy": {
-        "en": {
-          "title": "A season of beginnings",
-          "body": "",
-          "label": "Spring · 2026",
-          "caption": "",
-          "quote": "",
-          "signature": "",
-          "linkLabel": ""
-        },
-        "es": {
-          "title": "Una temporada de comienzos",
-          "body": "",
-          "label": "Primavera · 2026",
-          "caption": "",
-          "quote": "",
-          "signature": "",
-          "linkLabel": ""
-        }
-      },
-      "photoIds": [],
-      "evidenceIds": [],
-      "approved": false,
-      "link": "",
-      "statItems": [],
-      "reviewFlags": []
-    },
-    {
-      "id": "lisbon",
+      "id": "season-spring",
       "kind": "photo",
       "layout": "reverse",
       "tone": "cream",
       "copy": {
         "en": {
-          "title": "A weekend by the water",
-          "body": "A fictional trip to Lisbon gave us a chance to slow down and spend time together.\n\nWe took the long way home after dinner, enjoying the last light of the day.",
-          "label": "April · Lisbon",
-          "caption": "Choose a real photo for this memory",
+          "label": "Spring · March–May",
+          "title": "A season of beginnings",
+          "body": "On a bright April morning, we packed a picnic and wandered beneath the blossoms. The days were getting longer, and we promised ourselves more afternoons outdoors.",
+          "caption": "Blossoms in the spring sunshine.",
           "quote": "",
           "signature": "",
           "linkLabel": ""
         },
         "es": {
-          "title": "Un fin de semana junto al agua",
-          "body": "Un viaje ficticio a Lisboa nos permitió bajar el ritmo y pasar tiempo juntos.\n\nDespués de cenar, volvimos por el camino más largo para disfrutar de la última luz del día.",
-          "label": "Abril · Lisboa",
-          "caption": "Elige una foto real para este recuerdo",
+          "label": "Primavera · marzo–mayo",
+          "title": "Una temporada de comienzos",
+          "body": "Una luminosa mañana de abril preparamos un pícnic y paseamos entre los árboles en flor. Los días se alargaban y nos prometimos pasar más tardes al aire libre.",
+          "caption": "Flores bajo el sol de primavera.",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        },
+        "de": {
+          "label": "Frühling · März–Mai",
+          "title": "Eine Zeit des Neubeginns",
+          "body": "An einem sonnigen Aprilmorgen packten wir ein Picknick ein und spazierten unter den blühenden Bäumen. Die Tage wurden länger, und wir nahmen uns vor, öfter draußen zu sein.",
+          "caption": "Blüten in der Frühlingssonne.",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        },
+        "uk": {
+          "label": "Весна · березень–травень",
+          "title": "Пора нових починань",
+          "body": "Ясного квітневого ранку ми зібрали пікнік і гуляли поміж квітучих дерев. Дні ставали довшими, і ми пообіцяли собі частіше бувати на свіжому повітрі.",
+          "caption": "Цвітіння під весняним сонцем.",
           "quote": "",
           "signature": "",
           "linkLabel": ""
         }
       },
-      "photoIds": [],
+      "photoIds": [
+        "stock-spring"
+      ],
       "evidenceIds": [],
       "approved": false,
       "link": "",
@@ -102,63 +163,51 @@
       "reviewFlags": []
     },
     {
-      "id": "autumn-divider",
-      "kind": "section",
-      "layout": "stack",
-      "tone": "paper",
-      "copy": {
-        "en": {
-          "title": "Finding our rhythm",
-          "body": "",
-          "label": "Autumn · 2026",
-          "caption": "",
-          "quote": "",
-          "signature": "",
-          "linkLabel": ""
-        },
-        "es": {
-          "title": "Encontrando nuestro ritmo",
-          "body": "",
-          "label": "Otoño · 2026",
-          "caption": "",
-          "quote": "",
-          "signature": "",
-          "linkLabel": ""
-        }
-      },
-      "photoIds": [],
-      "evidenceIds": [],
-      "approved": false,
-      "link": "",
-      "statItems": [],
-      "reviewFlags": []
-    },
-    {
-      "id": "brussels",
-      "kind": "text",
+      "id": "season-summer",
+      "kind": "photo",
       "layout": "split",
       "tone": "paper",
       "copy": {
         "en": {
-          "title": "Old streets, new memories",
-          "body": "In this fictional story, a train trip to Brussels became a reminder that the best part of a journey is often the people we share it with.",
-          "label": "September · Brussels",
-          "caption": "",
+          "label": "Summer · June–August",
+          "title": "The long days of summer",
+          "body": "We spent a few days by the sea, swimming before breakfast and watching the light change over the water. It was the sort of holiday that made us forget what day it was.",
+          "caption": "The sea at first light.",
           "quote": "",
           "signature": "",
           "linkLabel": ""
         },
         "es": {
-          "title": "Viejas calles, nuevos recuerdos",
-          "body": "En esta historia ficticia, un viaje en tren a Bruselas nos recordó que lo mejor de un viaje suele ser la gente con quien lo compartimos.",
-          "label": "Septiembre · Bruselas",
-          "caption": "",
+          "label": "Verano · junio–agosto",
+          "title": "Los largos días de verano",
+          "body": "Pasamos unos días junto al mar, nadando antes de desayunar y viendo cómo cambiaba la luz sobre el agua. Fueron unas vacaciones en las que perdimos la noción del tiempo.",
+          "caption": "El mar al amanecer.",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        },
+        "de": {
+          "label": "Sommer · Juni–August",
+          "title": "Die langen Sommertage",
+          "body": "Wir verbrachten ein paar Tage am Meer, schwammen vor dem Frühstück und sahen dem wechselnden Licht über dem Wasser zu. In diesem Urlaub vergaßen wir sogar, welcher Wochentag war.",
+          "caption": "Das Meer im ersten Morgenlicht.",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        },
+        "uk": {
+          "label": "Літо · червень–серпень",
+          "title": "Довгі літні дні",
+          "body": "Кілька днів ми провели біля моря: плавали до сніданку й спостерігали, як змінюється світло над водою. Це була відпустка, під час якої ми забули, який сьогодні день.",
+          "caption": "Море на світанку.",
           "quote": "",
           "signature": "",
           "linkLabel": ""
         }
       },
-      "photoIds": [],
+      "photoIds": [
+        "stock-summer"
+      ],
       "evidenceIds": [],
       "approved": false,
       "link": "",
@@ -166,31 +215,103 @@
       "reviewFlags": []
     },
     {
-      "id": "closing-note",
-      "kind": "closing",
-      "layout": "stack",
+      "id": "season-autumn",
+      "kind": "photo",
+      "layout": "reverse",
       "tone": "cream",
       "copy": {
         "en": {
-          "title": "Here's to the next chapter",
-          "body": "May the coming year bring time for the people and places we love.",
-          "label": "December",
-          "caption": "",
+          "label": "Autumn · September–November",
+          "title": "Finding our rhythm",
+          "body": "As the trees turned gold, weekends became a little quieter. We took long walks, cooked together and made time for unhurried conversations.",
+          "caption": "A woodland path in autumn.",
           "quote": "",
-          "signature": "Warm wishes",
+          "signature": "",
           "linkLabel": ""
         },
         "es": {
-          "title": "Por el próximo capítulo",
-          "body": "Que el próximo año nos traiga tiempo para las personas y los lugares que queremos.",
-          "label": "Diciembre",
-          "caption": "",
+          "label": "Otoño · septiembre–noviembre",
+          "title": "Encontramos nuestro ritmo",
+          "body": "Cuando los árboles se tiñeron de dorado, los fines de semana se volvieron más tranquilos. Dimos largos paseos, cocinamos juntos y encontramos tiempo para conversar sin prisas.",
+          "caption": "Un sendero en el bosque otoñal.",
           "quote": "",
-          "signature": "Con cariño",
+          "signature": "",
+          "linkLabel": ""
+        },
+        "de": {
+          "label": "Herbst · September–November",
+          "title": "Unseren Rhythmus finden",
+          "body": "Als sich die Bäume gold färbten, wurden die Wochenenden etwas ruhiger. Wir machten lange Spaziergänge, kochten zusammen und nahmen uns Zeit für ausgiebige Gespräche.",
+          "caption": "Ein Waldweg im Herbst.",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        },
+        "uk": {
+          "label": "Осінь · вересень–листопад",
+          "title": "Знаходимо свій ритм",
+          "body": "Коли дерева забарвилися в золото, вихідні стали трохи спокійнішими. Ми довго гуляли, готували разом і знаходили час для неспішних розмов.",
+          "caption": "Лісова стежка восени.",
+          "quote": "",
+          "signature": "",
           "linkLabel": ""
         }
       },
-      "photoIds": [],
+      "photoIds": [
+        "stock-autumn"
+      ],
+      "evidenceIds": [],
+      "approved": false,
+      "link": "",
+      "statItems": [],
+      "reviewFlags": []
+    },
+    {
+      "id": "season-winter",
+      "kind": "photo",
+      "layout": "split",
+      "tone": "paper",
+      "copy": {
+        "en": {
+          "label": "Winter · December",
+          "title": "Coming home",
+          "body": "The first snow arrived just as the year drew to a close. We gathered around the table, shared our favourite memories and looked forward to another year together.",
+          "caption": "A quiet winter landscape.",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        },
+        "es": {
+          "label": "Invierno · diciembre",
+          "title": "Volver a casa",
+          "body": "La primera nevada llegó justo cuando el año tocaba a su fin. Nos reunimos alrededor de la mesa, compartimos nuestros recuerdos favoritos y miramos con ilusión al año siguiente.",
+          "caption": "Un paisaje invernal tranquilo.",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        },
+        "de": {
+          "label": "Winter · Dezember",
+          "title": "Nach Hause kommen",
+          "body": "Der erste Schnee fiel, als das Jahr sich dem Ende neigte. Wir versammelten uns um den Tisch, erzählten von unseren liebsten Erinnerungen und freuten uns auf ein weiteres gemeinsames Jahr.",
+          "caption": "Eine stille Winterlandschaft.",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        },
+        "uk": {
+          "label": "Зима · грудень",
+          "title": "Повернення додому",
+          "body": "Перший сніг випав саме тоді, коли рік добігав кінця. Ми зібралися за столом, ділилися улюбленими спогадами й з радістю чекали ще одного року разом.",
+          "caption": "Тихий зимовий пейзаж.",
+          "quote": "",
+          "signature": "",
+          "linkLabel": ""
+        }
+      },
+      "photoIds": [
+        "stock-winter"
+      ],
       "evidenceIds": [],
       "approved": false,
       "link": "",

@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YearStory · Sample annual letter</title><link rel="stylesheet" href="styles.css"><script type="module" src="app.js"></script></head>
 <body data-mode="reader">
-<header class="studio reader-studio"><div class="topline"><strong>YearStory <small>Fictional demo</small></strong><span id="status" role="status" aria-live="polite">Loading…</span></div>
-<div class="toolbar"><a class="reader-link" href="editor/">Try editing this story</a><label class="sr-only" for="locale">Story language</label><select id="locale"></select></div>
-</header><main id="story" aria-label="Annual story"></main><footer class="reader-footer"><p>This sample is fictional. Make a copy in the editor and try changing the story.</p><a class="reader-link" href="editor/">Open the editor</a></footer>
+<header class="studio reader-studio"><div class="topline"><strong>YearStory <small>Fictional demo</small></strong><span id="status" role="status" aria-live="polite">Loading…</span><div class="display-controls" aria-label="Display preferences">
+  <button id="appearance" class="view-button" type="button" aria-label="Dark mode" aria-pressed="false" title="Toggle light and dark mode">Light</button>
+  <button id="monochrome" class="view-button" type="button" aria-label="Black and white mode" aria-pressed="false" title="Toggle color and black and white">Color</button>
+  <div id="locale" class="language-buttons" role="group" aria-label="Story language"></div>
+</div></div>
+<div class="toolbar"><a class="reader-link" href="editor/">Try editing this story</a></div>
+</header><main id="story" aria-label="Annual story"></main><footer class="reader-footer"><p>This sample is fictional. Make a copy in the editor and try changing the story.</p><a class="reader-link" href="editor/">Open the editor</a><p><a href="assets/CREDITS.txt">Stock photo credits</a></p></footer>
 <noscript>Enable JavaScript to view this sample.</noscript></body></html>
