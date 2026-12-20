@@ -43,7 +43,7 @@ For photos, start with a private **Highlights** album (Apple Photos, Google Phot
 
 ## Try the fictional reader & editor
 
-The planned public demo address is `https://eoy-family-update-demo.pages.dev` (link once deployed). The reader is at `/` and the editable local sandbox at `/editor/`. See [Cloudflare deployment](docs/cloudflare-demo.md).
+[Read the fictional sample](https://eoy-family-update-demo.pages.dev/) or [try editing your browser-local copy](https://eoy-family-update-demo.pages.dev/editor/). See [Cloudflare deployment](docs/cloudflare-demo.md) and the [release candidate QA report](docs/qa-report.md).
 
 ### For a coding agent or local testing
 
