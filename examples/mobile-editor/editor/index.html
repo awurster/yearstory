@@ -10,13 +10,13 @@
 <body data-mode="editor">
   <header class="studio">
     <div class="topline"><strong>YearStory <small>Studio</small></strong><span id="status" role="status" aria-live="polite">Loading…</span><div class="display-controls" aria-label="Display preferences">
-  <button id="appearance" class="view-button" type="button" aria-label="Dark mode" aria-pressed="false" title="Toggle light and dark mode">Light</button>
+  <label class="sr-only" for="appearance">Appearance</label><select id="appearance" aria-label="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
   <button id="monochrome" class="view-button" type="button" aria-label="Black and white mode" aria-pressed="false" title="Toggle color and black and white">Color</button>
   <div id="locale" class="language-buttons" role="group" aria-label="Story language"></div>
 </div></div>
     <div class="toolbar">
       <a class="reader-link" href="../">Read sample</a>
-      <button id="mode" aria-pressed="false">Preview</button>
+      <button id="print" type="button">Print / PDF</button><button id="mode" aria-pressed="false">Preview</button>
       <button id="undo" disabled>Undo</button>
       <button id="settings" aria-controls="panel" aria-expanded="false">Modules &amp; layout</button>
       

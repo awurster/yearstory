@@ -46,3 +46,7 @@ Read [docs/workflow.md](docs/workflow.md) for artifact paths and shared schemas.
 ## Done
 
 Provide the actual staged or published link, an editable backup, summary of material changes, unresolved facts/photos, and verification limits. For handover, provide instructions and sanitized approved artifacts with rights and data provenance; never publish credentials or raw personal evidence. Do not claim a provider integration, native skill install, or deployment is working until verified.
+
+## Design baseline
+
+Apply Secure UX v0.1 principles selectively. Preserve the editorial story identity and existing schema; use system/light/dark display preferences, accessible controls, explicit PDF/JSON exports, responsive layouts and honest limits. Do not send a draft or export to a third party without approval. Use synthetic data for QA.

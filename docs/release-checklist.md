@@ -20,3 +20,10 @@ Give a new ordinary ChatGPT or Claude conversation the README's exact prompt, wi
 2. Deploy only the fictional demo directory to a new Cloudflare Pages project. [Exact settings and smoke tests](cloudflare-demo.md). Never connect the user's existing domain or their real letter.
 3. Test the live reader and editor on mobile and desktop. Confirm no shared write API and no external media/analytics. Fix issues before posting a launch link.
 4. Distinguish the portable agent instructions from working production integrations; connector-based curation and secure shared persistence still need implementation.
+
+## Secure UX adoption
+
+- Verify system theme tracks operating-system changes, manual override survives reload and old boolean appearance preference migrates.
+- Verify print/PDF uses the active language, excludes toolbars and editable controls, preserves the local draft, and prompts before printing an editor draft. Check pagination and contrast via preview.
+
+2026-12-21: JS syntax and Python test compilation passed. Local browser smoke test blocked by unavailable Chromium executable; actual print dialog, system theme, migration, layout and full regression suite require execution before merge.

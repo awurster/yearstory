@@ -29,3 +29,8 @@ body[data-appearance=dark] .frame{background:#363831;color:#dbd9d0}
 body[data-monochrome=true] #story{filter:grayscale(1)}
 .reader-footer a:not(.reader-link){color:inherit}
 @media(max-width:600px){.display-controls{width:100%;justify-content:flex-end}.topline #status{max-width:48%}}
+
+/* Secure UX selective adoption: native, system-aware theme selector; print only story. */
+#appearance{font-size:.75rem;min-height:44px;max-width:100%;} .studio :focus-visible{outline:3px solid #3574b3;outline-offset:2px}
+body[data-appearance=dark] .studio :focus-visible{outline-color:#82bfff}
+@media print{.studio,.reader-footer{display:none!important}body,#story{background:white!important;color:#111!important}#story{--paper:white!important;--ink:#111!important;--accent:#444!important;--tint:#eee!important;--dark:#eee!important;--shadow:#555!important;min-height:auto!important}#story .module[data-tone=dark]{color:#111!important}#story .cover,#story .module{padding:18pt 0;break-inside:avoid}#story img{max-height:160mm;object-fit:contain}#story[data-lettering^=shadow] .cover h1 span,#story[data-lettering^=shadow] .module h2{color:#111;text-shadow:none}.module.selected{box-shadow:none} @page{margin:14mm;}}

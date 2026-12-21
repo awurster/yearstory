@@ -53,7 +53,7 @@ Run with Python 3 (no package install):
 python3 -m http.server 8000 --bind 127.0.0.1 --directory examples/mobile-editor
 ```
 
-Open http://127.0.0.1:8000/ for the reader, or http://127.0.0.1:8000/editor/ for the editor. This **fictional local demo** is a narrow editorial canvas with on-page editing, module controls, four story languages (English, Spanish, German and Ukrainian), light/dark and color/black-and-white views, autosave in browser storage, undo, and JSON import/export. It starts with four seasonal stories and four [bundled CC0 photos](examples/mobile-editor/assets/CREDITS.txt). Unknown or imported image URLs remain placeholders; they are never fetched. It is not a secured or multi-device production editor; do not enter sensitive personal content into it. The browser import performs basic model validation; the CLI validator provides full schema validation when jsonschema is installed.
+Open http://127.0.0.1:8000/ for the reader, or http://127.0.0.1:8000/editor/ for the editor. This **fictional local demo** is a narrow editorial canvas with on-page editing, module controls, four story languages (English, Spanish, German and Ukrainian), system/light/dark and color/black-and-white views, autosave in browser storage, undo, JSON import/export and print/PDF (current story language). It starts with four seasonal stories and four [bundled CC0 photos](examples/mobile-editor/assets/CREDITS.txt). Unknown or imported image URLs remain placeholders; they are never fetched. It is not a secured or multi-device production editor; do not enter sensitive personal content into it. The browser import performs basic model validation; the CLI validator provides full schema validation when jsonschema is installed.
 
 Compute travel statistics from a synthetic trip ledger:
 
@@ -76,3 +76,7 @@ See [docs/editor-contract.md](docs/editor-contract.md) for the staging and inlin
 This kit contains portable skills, shared specifications, deterministic code, and fictional fixtures. Keep them together so all referenced paths resolve. Use the root instructions as the router in either agent; native skill installation is optional and is platform specific. Never commit your own history export, photos, evidence ledger, drafts, credentials, or live release into the public template repository.
 
 See the [v0.1 release checklist](docs/release-checklist.md) for clean-session and browser QA. YearStory is released under the [MIT License](LICENSE). Confirm rights for any assets or fonts you add. The four fictional demo photos have separate CC0 provenance listed in the [stock photo credits](examples/mobile-editor/assets/CREDITS.txt). No font binaries, credentials, or prior private site source are bundled.
+
+## Design baseline
+
+Selectively adopts Secure UX v0.1 principles: system-aware appearance, accessible controls, explicit exports, and device-local workflows. The editorial palettes and existing draft schema remain independent. Export JSON to preserve editable story state; use Print / PDF for a human-readable snapshot. Browser print pagination varies; inspect the preview before saving. Google Sheets is not appropriate for editorial story documents and is not integrated.

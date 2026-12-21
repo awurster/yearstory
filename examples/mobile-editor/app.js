@@ -10,12 +10,13 @@ const stock = new Map([
   ["stock-winter", ["assets/winter.webp",960,1200]]
 ]);
 const languages = {en:["EN","English"],es:["ES","Español"],de:["DE","Deutsch"],uk:["UA","Українська"]};
-let view={dark:false,mono:false,lang:"en"};
-try{const v=JSON.parse(localStorage.getItem(VIEW_KEY));if(v&&typeof v==="object") view={dark:v.dark===true,mono:v.mono===true,lang:typeof v.lang==="string"?v.lang:"en"};}catch{}
+const systemTheme=matchMedia("(prefers-color-scheme: dark)");
+let view={theme:"system",mono:false,lang:"en"};
+try{const v=JSON.parse(localStorage.getItem(VIEW_KEY));if(v&&typeof v==="object") view={theme:["system","light","dark"].includes(v.theme)?v.theme:typeof v.dark==="boolean"?(v.dark?"dark":"light"):"system",mono:v.mono===true,lang:typeof v.lang==="string"?v.lang:"en"};}catch{}
 function saveView(){try{localStorage.setItem(VIEW_KEY,JSON.stringify(view));}catch{}}
 function applyView(){
-  document.body.dataset.appearance=view.dark?"dark":"light";document.body.dataset.monochrome=String(view.mono);
-  $("appearance").textContent=view.dark?"Dark":"Light";$("appearance").setAttribute("aria-pressed",String(view.dark));
+  document.body.dataset.appearance=(view.theme==="dark"||(view.theme==="system"&&systemTheme.matches))?"dark":"light";document.body.dataset.monochrome=String(view.mono);
+  $("appearance").value=view.theme;
   $("monochrome").textContent=view.mono?"B&W":"Color";$("monochrome").setAttribute("aria-pressed",String(view.mono));
 }
 async function oldSample(draft){if(!globalThis.crypto?.subtle)return false;const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(draft)));return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,"0")).join("")===OLD_SAMPLE;}
@@ -127,7 +128,9 @@ function selectLanguage(){
   }));updateLanguage();
 }
 function wire(){
-  $("appearance").onclick=()=>{view.dark=!view.dark;saveView();applyView();};
+  $("appearance").onchange=()=>{view.theme=$("appearance").value;saveView();applyView();};
+  systemTheme.addEventListener("change",()=>{if(view.theme==="system")applyView();});
+  $("print").onclick=()=>{if(!reader&&!confirm("Print this draft? The PDF may contain private content. Review the destination first."))return;const was=preview;preview=true;render();try{window.print();}finally{preview=was;render();}};
   $("monochrome").onclick=()=>{view.mono=!view.mono;saveView();applyView();};
   if(reader)return;
   $("settings").onclick=()=>{$("panel").hidden=!$("panel").hidden;$("settings").setAttribute("aria-expanded",String(!$("panel").hidden));refreshControls();};
