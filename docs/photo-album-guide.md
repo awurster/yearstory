@@ -6,11 +6,23 @@
 2. Tap **+** or the paperclip, then **Photos**.
 3. Pick one or two, and send. Once that works, send about five at a time.
 
-Two or three photos for each memory is plenty. If you use the editor instead, tap **Add a photo** on any story.
+Two or three photos for each memory is plenty. You can also add them directly in the [YearStory editor](https://eoy-family-update-demo.pages.dev/editor/), without sending them to an AI chat. Choose **Add a photo** on the cover or a Photo/Gallery section, or **Change photo** to replace one. Pick the image from your device; check the result, add a caption and description, and use **Preview**. The editor makes a smaller, metadata-free still image and stores it in this browser (not on a server). Photos attached to a chat do not automatically appear in the editor: select them there too, or ask a file-enabled assistant to create a private newsletter using the approved photo files.
+
+**Keep your originals.** The editor's JSON backup holds words and layout, not photo bytes. It is not a complete project backup or a cross-device transfer. Before opening an earlier version, download the current HTML newsletter as a viewable snapshot and retain the original photos; opening a backup can require selecting missing photos again. Do not clear browser data until you have a copy.
 
 **If an iPhone photo won't open,** it's probably a HEIC file. On a Mac, open Photos and choose **File > Export > Export Photos**, then set **Photo Kind** to **JPEG** ([Apple's steps](https://support.apple.com/guide/photos/export-photos-videos-and-slideshows-pht6e157c5f/mac)).
 
-**Live Photos are added as still pictures.** The movement and sound are left out, and they wouldn't work on paper or in a PDF anyway. Pick a Live Photo as you would any other. To use a different moment from it, change it on your iPhone first: open it in Photos, tap **Edit**, tap the Live Photo button, slide to the moment you want and tap **Make Key Photo**.
+**Apple Live Photos: choose whether you need movement.** The current editor, its HTML/site ZIP exports, the Python reader builder and PDF/print all use still images. For a still, select the Live Photo normally; no special export is needed if the picker delivers a compatible image. To use another moment, change the key photo in Apple Photos first ([Apple's guide](https://support.apple.com/guide/iphone/edit-live-photos-iphd8dbb3291/ios)). If the picker delivers HEIC that the browser cannot decode, export JPEG as above.
+
+### If you want the photo to move on a web page
+
+Motion is not implemented in the YearStory editor or its exports yet. Don't ask a first-time user to install tools or prepare pairs unless they explicitly want moving photos. The separate Sandy prototype can render a still plus a short clip; its `edition.json` and prepared media are not understood by this editor.
+
+- On a Mac, select the Live Photos and choose **File > Export > Export Unmodified Original** ([Apple's instructions](https://support.apple.com/guide/photos/export-photos-videos-and-slideshows-pht6e157c5f/mac)). Keep each still (typically HEIC or JPEG) and matching MOV together in a private folder. The still alone cannot reconstruct the motion.
+- On an iPhone, Apple Photos can also save a Live Photo as a video ([Apple's instructions](https://support.apple.com/en-us/105029)); keep its still separately and explicitly confirm which pair belongs together. This does not make the current editor play it.
+- An agent with local file tools can prepare web-safe JPEG/WebP and silent, short H.264 MP4 derivatives, strip identifying metadata and preview the entire clip privately. Confirm both the photo and clip before sharing (the clip may reveal more than the still). If no motion-capable staging renderer is available, retain the original pair privately and use the still. Never label an unverified export as a working Live Photo.
+
+The planned motion feature should let the user select the pair in a private draft, preview a silent clip on demand, use a still for print/PDF and preserve both assets in a portable project backup. See [roadmap](roadmap.md).
 
 For the assistant: leave out receipts, screenshots and near-duplicates, and say which ones you left out. If a photo's date or place doesn't match the story, ask. Check before using photos of children or of anyone who might mind.
 
