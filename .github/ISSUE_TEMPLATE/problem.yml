@@ -1,0 +1,19 @@
+name: Report a problem
+description: Something is broken, confusing or disappointing
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**This is public.** Please leave out real names, family stories, photos and email addresses."
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened?
+      description: What were you trying to do, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Where did it happen?
+      description: For example the editor or a chat, your device, browser or assistant, and any error message.

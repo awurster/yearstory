@@ -9,6 +9,7 @@ import zipfile
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 import pypdfium2
 from playwright.sync_api import sync_playwright, expect
 
@@ -324,6 +325,36 @@ def pdf_download(browser, base, errors):
     context.close()
 
 
+def feedback(browser, base, errors):
+    """Feedback becomes a GitHub draft with technical context and nothing from the story."""
+    context = browser.new_context()
+    page = context.new_page()
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(base + "editor/")
+    page.locator("h1 span").first.fill("Secret family headline")
+    page.locator("h1 span").first.blur()
+    page.locator("#feedback").click()
+    page.locator("#feedback-kind").select_option("idea")
+    page.locator("#feedback-text").fill("Add a recipe page & more")
+
+    def draft():
+        address = urlsplit(page.locator("#feedback-open").get_attribute("href"))
+        assert address.netloc + address.path == "github.com/awurster/yearstory/issues/new"
+        assert (ROOT.parents[1] / ".github/ISSUE_TEMPLATE" / parse_qs(address.query)["template"][0]).is_file()
+        return parse_qs(address.query)
+    fields = draft()
+    assert fields["template"] == ["idea.yml"] and fields["details"] == ["Add a recipe page & more"]
+    assert "Page: editor" in fields["context"][0] and "Browser: " in fields["context"][0]
+    assert "Secret" not in str(fields)
+    page.locator("#feedback-text").fill("Ї" * 3000)
+    assert "details" not in draft()
+    expect(page.locator("#feedback-status")).to_contain_text("too long")
+    page.goto(base)
+    page.locator("#feedback").click()
+    assert "Page: sample" in draft()["context"][0]
+    context.close()
+
+
 def run(base):
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
@@ -438,11 +469,12 @@ def run(base):
         expect(page.locator(".sn-contents a")).to_have_count(4)
         appearance_and_print(browser, base, errors)
         pdf_download(browser, base, errors)
+        feedback(browser, base, errors)
         first_time_user(browser, base, errors)
         assert all(r.startswith((base, "blob:"+base)) for r in requests), requests
         assert not errors, errors
         browser.close()
-    print("Browser QA passed: Sandy masthead and navigation, seasonal images, four languages, print, appearance and photo styles, responsive layout, format selection, inline navigation refresh, undo, storage isolation, export, hostile imports, preview, reset, same-origin requests, system theme, print colors, A4 and phone PDFs, web page and site downloads, and the first-time-user path: starter prompt, phone header, language flags, blank story, numbers, device photos, print and offline newsletter.")
+    print("Browser QA passed: Sandy masthead and navigation, seasonal images, four languages, print, appearance and photo styles, responsive layout, format selection, inline navigation refresh, undo, storage isolation, export, hostile imports, preview, reset, same-origin requests, system theme, print colors, A4 and phone PDFs, web page and site downloads, feedback drafts, and the first-time-user path: starter prompt, phone header, language flags, blank story, numbers, device photos, print and offline newsletter.")
 
 
 if __name__ == "__main__":

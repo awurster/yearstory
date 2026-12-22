@@ -9,7 +9,7 @@
   <div id="locale" class="language-buttons" role="group" aria-label="Story language"></div>
 </div></div>
 <div class="toolbar"><button id="start" class="primary" type="button">Start my own</button><a class="quiet-link" href="editor/">Try the editor</a></div>
-</header><main id="story" aria-label="Annual story"></main><footer class="reader-footer"><p>This sample is fictional. Make a copy in the editor and try changing the story.</p><a class="reader-link" href="editor/">Open the editor</a><p><a href="assets/CREDITS.txt">Stock photo credits</a></p></footer>
+</header><main id="story" aria-label="Annual story"></main><footer class="reader-footer"><p>This sample is fictional. Make a copy in the editor and try changing the story.</p><a class="reader-link" href="editor/">Open the editor</a><p><a href="assets/CREDITS.txt">Stock photo credits</a> · <button id="feedback" class="link-button" type="button">Send feedback</button></p></footer>
 <dialog id="start-dialog" aria-labelledby="start-title">
   <h2 id="start-title">Start your own family newsletter</h2>
   <ol><li>Copy this message.</li><li>Paste it into a new chat in ChatGPT or Claude, and answer its questions.</li><li>Put the finished words in the <a href="editor/">editor</a>, add your photos and download your newsletter.</li></ol>
@@ -31,5 +31,15 @@
     <div class="toolbar"><button id="pdf-share" class="primary" type="button" hidden>Share</button><a id="pdf-download" class="reader-link" hidden>Download PDF</a><span id="pdf-status" role="status" aria-live="polite"></span></div>
   </section>
   <div class="toolbar"><button id="share-close" type="button">Close</button></div>
+</dialog>
+<dialog id="feedback-dialog" aria-labelledby="feedback-title">
+  <h2 id="feedback-title">Send feedback</h2>
+  <p>This opens a draft on GitHub, where you can check it and post it. <strong>It will be public,</strong> so leave out real names and family details. You need a GitHub account.</p>
+  <label>Type <select id="feedback-kind"><option value="problem">Something's wrong</option><option value="idea">I have an idea</option></select></label>
+  <label for="feedback-text">What happened, or what would you like?</label>
+  <textarea id="feedback-text" rows="5" maxlength="3000"></textarea>
+  <details><summary>Details added for you</summary><p id="feedback-context"></p><p>Your story and photos are never included.</p></details>
+  <p id="feedback-status" role="status" aria-live="polite"></p>
+  <div class="toolbar"><a id="feedback-open" class="reader-link" target="_blank" rel="noopener noreferrer">Continue on GitHub</a><button id="feedback-copy" type="button">Copy the text</button><button id="feedback-close" type="button">Close</button></div>
 </dialog>
 <noscript>Enable JavaScript to view this sample.</noscript></body></html>
