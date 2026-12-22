@@ -1,0 +1,18 @@
+name: Suggest an idea
+description: Something you'd like YearStory to do
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "**This is public.** Please leave out real names, family stories, photos and email addresses."
+  - type: textarea
+    id: details
+    attributes:
+      label: What would you like?
+      description: What would it help you do?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else that helps?

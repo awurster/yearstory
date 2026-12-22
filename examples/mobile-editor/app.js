@@ -269,7 +269,25 @@ async function webPage(){
   return newsletterPage(copy,story,lang);
 }
 async function copyText(box,note,done){try{await navigator.clipboard.writeText(box.value);note.textContent=done;}catch{box.focus();box.select();note.textContent="Press copy on your keyboard or phone.";}}
+// Feedback opens a prefilled draft on GitHub. Nothing is sent from here, and the story is never read.
+function feedbackDraft(){
+  const context=[`Page: ${reader?"sample":"editor"}${!reader&&preview?" (preview)":""}`,`Browser: ${navigator.userAgent}`,`Window: ${innerWidth} × ${innerHeight}`,`Language shown: ${lang}`,`Format: ${story.theme.format}`,`Theme: ${view.theme}`].join("\n");
+  const kind=$("feedback-kind").value, text=$("feedback-text").value.trim();
+  const link=details=>"https://github.com/awurster/yearstory/issues/new?"+new URLSearchParams({template:kind+".yml",...(details?{details}:{}),context});
+  // GitHub refuses very long addresses, so long text has to be pasted.
+  const full=link(text), long=full.length>7000;
+  $("feedback-context").textContent=context;$("feedback-open").href=long?link(""):full;
+  $("feedback-status").textContent=long?"That's too long to carry over. Copy the text, then paste it on GitHub.":"";
+  return text+"\n\n"+context;
+}
+async function copyFeedback(){
+  const text=feedbackDraft();
+  try{await navigator.clipboard.writeText(text);$("feedback-status").textContent="Copied.";}
+  catch{$("feedback-text").focus();$("feedback-text").select();$("feedback-status").textContent="Press copy on your keyboard or phone.";}
+}
 function wire(){
+  $("feedback").onclick=()=>{feedbackDraft();$("feedback-dialog").showModal();};$("feedback-close").onclick=()=>$("feedback-dialog").close();
+  $("feedback-text").oninput=$("feedback-kind").onchange=feedbackDraft;$("feedback-copy").onclick=copyFeedback;
   $("appearance").onchange=()=>{view.theme=$("appearance").value;saveView();applyView();};
   systemTheme.addEventListener("change",applyView);
   $("monochrome").onclick=()=>{view.mono=!view.mono;view.newsprint=false;saveView();applyView();};

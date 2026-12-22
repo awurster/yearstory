@@ -18,12 +18,15 @@ When the words are right, ask me to attach photos here from my phone, a few at a
 If you can open https://github.com/awurster/yearstory, read START_HERE.md and AGENTS.md and use its newspaper design. If you can't, carry on without it and don't send me to download anything.
 
 Keep my draft private. Ask before using my accounts or publishing anything.
+
+If something doesn't work, or I wish it did more, offer to draft feedback I can post at https://github.com/awurster/yearstory/issues. Leave out my private details and show me first.
 ```
 
 That's it. You don't need to install, download or connect anything, and you can dictate your memories instead of typing. The [live sample](https://eoy-family-update-demo.pages.dev/) has a **Start my own** button that copies the same prompt.
 
 - **Photos:** attach them in the chat, or add them in the editor. See [adding photos](docs/photo-album-guide.md).
 - **Sharing:** print it, send a PDF with a password, or put it online. See [share it](docs/share-it.md).
+- **Feedback:** [tell us what's broken or missing](https://github.com/awurster/yearstory/issues/new/choose). Pull requests are welcome, see [contributing](CONTRIBUTING.md).
 - **More detail:** see [Start here](START_HERE.md).
 
 ## The pipeline
@@ -45,6 +48,7 @@ That's it. You don't need to install, download or connect anything, and you can 
 | [year-design](skills/year-design/SKILL.md) | Choose tone, format, editorial theme and responsive layout |
 | [year-edit-review](skills/year-edit-review/SKILL.md) | Maintain an editable draft, revisions, multilingual copy and QA |
 | [year-publish](skills/year-publish/SKILL.md) | Select platform, access controls, release, and handover |
+| [year-feedback](skills/year-feedback/SKILL.md) | Turn a complaint or idea into a GitHub issue, without private details |
 
 ## Try the fictional reader & editor
 
