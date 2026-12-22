@@ -19,6 +19,6 @@ Only offer for YearStory itself. Changes to someone's own story, or problems wit
 4. **Show the exact title and body.** Say that it will be public and posted under their GitHub name. Wait for a clear yes. A complaint isn't permission to post.
 5. **Send it.** With permission and a working GitHub tool, check which account it uses, create the issue and give them the link. Otherwise give them the text and this [new issue link](https://github.com/awurster/yearstory/issues/new/choose). They need a GitHub account. Never say it was sent unless you have the issue link.
 
-**Security problems:** don't put the details in a public issue. Draft an issue that says only that they have a security report and would like a private way to send it.
+**Security problems:** don't open a public issue. Give them the text and the [private report form](https://github.com/awurster/yearstory/security/advisories/new). They need a GitHub account.
 
 **Want to fix it themselves?** Pull requests are welcome. Follow [CONTRIBUTING](../../CONTRIBUTING.md).
