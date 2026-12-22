@@ -13,8 +13,6 @@ You don't need to code, install anything, or connect an account to begin. This i
 > If you can open https://github.com/awurster/yearstory, read START_HERE.md and AGENTS.md and use its newspaper design. If you can't, carry on without it and don't send me to download anything.
 >
 > Keep my draft private. Ask before using my accounts or publishing anything.
->
-> If something doesn't work, or I wish it did more, offer to draft feedback I can post at https://github.com/awurster/yearstory/issues. Leave out my private details and show me first.
 
 ChatGPT and Claude can be used as conversational assistants. Codex, Claude Code or another coding agent can work with the files directly. The agent's actual tools and account permissions determine what it can retrieve or build; no special subscription or connector is assumed.
 

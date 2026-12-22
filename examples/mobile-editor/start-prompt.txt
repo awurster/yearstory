@@ -7,5 +7,3 @@ When the words are right, ask me to attach photos here from my phone, a few at a
 If you can open https://github.com/awurster/yearstory, read START_HERE.md and AGENTS.md and use its newspaper design. If you can't, carry on without it and don't send me to download anything.
 
 Keep my draft private. Ask before using my accounts or publishing anything.
-
-If something doesn't work, or I wish it did more, offer to draft feedback I can post at https://github.com/awurster/yearstory/issues. Leave out my private details and show me first.
