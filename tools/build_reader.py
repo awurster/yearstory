@@ -15,6 +15,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -43,12 +44,25 @@ def tag(name, css, text):
     return f'<{name} class="{css}">{esc(text)}</{name}>' if text else ""
 
 
-def find_photo(media, folder):
+def photo_matches(media, files):
+    """Return the files named after the media ID, and those named like its "src"."""
+    wanted = Path(media["src"].replace("\\", "/")).name.lower()
+    return [p for p in files if p.stem == media["id"]], [p for p in files if p.name.lower() == wanted]
+
+
+def find_photo(media, folder, others=()):
     if not folder:
         return None
     files = [p for p in sorted(Path(folder).iterdir()) if p.is_file() and not p.is_symlink() and p.suffix.lower() in IMAGE_TYPES]
-    wanted = Path(media["src"].replace("\\", "/")).name.lower()
-    return next((p for p in files if p.name.lower() == wanted), None) or next((p for p in files if p.stem == media["id"]), None)
+    by_id, by_src = photo_matches(media, files)
+    found = by_id or by_src
+    if len(found) > 1:
+        raise BuildError(f"More than one file matches the photo {media['id']}: {', '.join(p.name for p in found)}. Keep only one")
+    for other in others if found else ():
+        same_photo = other["approved"] and other["src"] == media["src"]
+        if other["id"] != media["id"] and not same_photo and found[0] in sum(photo_matches(other, files), []):
+            raise BuildError(f"{found[0].name} matches two photos, {media['id']} and {other['id']}. Name each file after its media ID")
+    return found[0] if found else None
 
 
 def open_photo(path):
@@ -58,13 +72,13 @@ def open_photo(path):
         raise BuildError("Photos need Pillow. Run: python3 -m pip install Pillow")
     if path.suffix.lower() not in (".heic", ".heif"):
         try:
-            return Image.open(path)
+            return Image.open(path, formats=("JPEG", "PNG", "WEBP"))
         except OSError:
             raise BuildError(f"{path.name} isn't a photo that can be opened")
     try:
         import pillow_heif
         pillow_heif.register_heif_opener()
-        return Image.open(path)
+        return Image.open(path, formats=("HEIF",))
     except (ImportError, OSError, ValueError):
         pass
     with tempfile.TemporaryDirectory() as tmp:
@@ -72,7 +86,7 @@ def open_photo(path):
         source = path.resolve()
         for command in (["sips", "-s", "format", "jpeg", str(source), "--out", str(target)], ["heif-convert", str(source), str(target)]):
             if shutil.which(command[0]) and subprocess.run(command, capture_output=True).returncode == 0 and target.is_file():
-                image = Image.open(target)
+                image = Image.open(target, formats=("JPEG",))
                 image.load()
                 return image
     raise BuildError(f"{path.name} {HEIC_HELP}")
@@ -121,6 +135,8 @@ def stats(items, lang, words):
 
 
 def build(story, folder=None, lang=None):
+    if type(story["year"]) is not int or not 1900 <= story["year"] <= 2200:
+        raise BuildError("The year must be a whole number from 1900 to 2200")
     lang = lang or story["languages"][0]
     if lang not in story["languages"]:
         raise BuildError(f"This story has no {lang} text. Choose from: {', '.join(story['languages'])}")
@@ -130,7 +146,7 @@ def build(story, folder=None, lang=None):
     used = {story["coverPhotoId"], *(p for m in story["modules"] for p in m["photoIds"])} - {""}
     photos, missing = {}, []
     for photo_id in sorted(used):
-        path = find_photo(media[photo_id], folder) if media[photo_id]["approved"] else None
+        path = find_photo(media[photo_id], folder, story["media"]) if media[photo_id]["approved"] else None
         if path:
             photos[photo_id] = safe_copy(path)
         else:
@@ -166,7 +182,7 @@ def build(story, folder=None, lang=None):
         ticker = "".join(f'<a class="sn-ticker-link" href="#{esc(a)}">{esc(s)}</a>' for a, s, _ in contents)
         listing = "".join(f'<li><a href="#{esc(a)}">{esc(s)}{f"<small>{esc(t)}</small>" if t != s else ""}</a></li>' for a, s, t in contents)
         top = (f'<nav class="sn-ticker" aria-label="{words[0]}"><strong>{words[0]}</strong>{ticker}</nav>' if contents else "") + \
-              f'<div class="sn-masthead"><div class="sn-issue"><small>{words[2]}</small><strong>{story["year"]}</strong></div>{masthead or "<div></div>"}' + \
+              f'<div class="sn-masthead"><div class="sn-issue"><small>{words[2]}</small><strong>{esc(story["year"])}</strong></div>{masthead or "<div></div>"}' + \
               (f'<div class="sn-issue sn-edition">{edition}</div>' if edition else "<div></div>") + "</div>"
         if contents:
             hero += f'<nav class="sn-contents" aria-label="{words[1]}"><h2 class="sn-contents-heading">{words[1]}</h2><ol class="sn-contents-list">{listing}</ol></nav>'
@@ -190,7 +206,9 @@ def main():
     try:
         if args.photos and not args.photos.is_dir():
             raise BuildError(f"No photo folder at {args.photos}")
-        page, missing = build(json.loads(args.story.read_text(encoding="utf-8")), args.photos, args.language)
+        story = json.loads(args.story.read_text(encoding="utf-8"))
+        page, missing = build(story, args.photos, args.language)
+        unapproved = [m["id"] for m in story["modules"] if m.get("approved") is not True]
         args.output.write_text(page, encoding="utf-8")
     except BuildError as error:
         parser.exit(2, f"{error}\n")
@@ -199,6 +217,8 @@ def main():
     print(f"Newsletter saved: {args.output}")
     if missing:
         print("Left out (not approved, or no matching file): " + ", ".join(missing))
+    if unapproved:
+        print("Check before sharing. These sections are included but not marked approved: " + ", ".join(unapproved), file=sys.stderr)
 
 
 if __name__ == "__main__":

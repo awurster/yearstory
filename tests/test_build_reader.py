@@ -56,6 +56,59 @@ class BuildReaderTests(unittest.TestCase):
         self.assertEqual(page.count('class="certainty"'), 1)
         self.assertIn("approx.", page)
 
+    def test_year_must_be_a_plain_number(self):
+        for year in ('</strong><meta http-equiv="refresh">', "2026", True, 1899, 2201):
+            story = sample()
+            story["year"] = year
+            with self.subTest(year=year), self.assertRaises(build_reader.BuildError):
+                build_reader.build(story)
+
+    def test_unapproved_sections_are_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            story = sample()
+            for module in story["modules"]:
+                module["approved"] = True
+            story["modules"][0]["approved"] = False
+            path = Path(tmp) / "story.json"
+            path.write_text(json.dumps(story))
+            result = subprocess.run([sys.executable, str(ROOT / "tools/build_reader.py"), str(path), "--output", tmp + "/o.html"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("not marked approved: " + story["modules"][0]["id"] + "\n", result.stderr)
+
+    @unittest.skipUnless(Image, "Pillow not installed")
+    def test_ambiguous_photo_files_are_refused(self):
+        def attempt(spring_src, summer_src, names):
+            story = sample()
+            media = {m["id"]: m for m in story["media"]}
+            media["stock-spring"]["src"] = spring_src
+            media["stock-summer"].update(src=summer_src, approved=False)
+            with tempfile.TemporaryDirectory() as tmp:
+                for name in names:
+                    Image.new("RGB", (8, 8), "red").save(Path(tmp) / name)
+                return build_reader.build(story, tmp)
+        for case in (("a/IMG_1.jpg", "b/IMG_1.jpg", ["IMG_1.jpg"]),
+                     ("a/stock-summer.jpg", "b/other.jpg", ["stock-summer.jpg"]),
+                     ("a/x.jpg", "b/y.jpg", ["stock-spring.jpg", "stock-spring.png"])):
+            with self.subTest(case=case), self.assertRaises(build_reader.BuildError):
+                attempt(*case)
+        page, missing = attempt("a/IMG_1.jpg", "b/IMG_2.jpg", ["IMG_1.jpg", "IMG_2.jpg"])
+        self.assertEqual(page.count("data:image/jpeg"), 1)
+        self.assertIn("stock-summer", missing)
+
+    @unittest.skipUnless(Image, "Pillow not installed")
+    def test_only_photo_formats_are_decoded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "photo.jpg"
+            for kind in ("GIF", "TIFF", "EPS"):
+                Image.new("RGB", (8, 8), "red").save(path, kind)
+                with self.subTest(kind=kind), self.assertRaises(build_reader.BuildError):
+                    build_reader.safe_copy(path)
+            for kind in ("JPEG", "PNG", "WEBP", "MPO"):
+                extra = {"save_all": True, "append_images": [Image.new("RGB", (8, 8))]} if kind == "MPO" else {}
+                Image.new("RGB", (8, 8), "red").save(path, kind, **extra)
+                with self.subTest(kind=kind):
+                    self.assertEqual(build_reader.safe_copy(path)[1:], (8, 8))
+
     @unittest.skipUnless(Image, "Pillow not installed")
     def test_photo_metadata_and_approval(self):
         story = sample()
