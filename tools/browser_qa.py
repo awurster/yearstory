@@ -187,7 +187,17 @@ def appearance_and_print(browser, base, errors):
     page.locator("#share-close").click()
     expect(page.locator("h1 [contenteditable], h1[contenteditable]").first).to_be_visible()
 
+    # The keyboard focus outline stays easy to see in both themes.
     page.locator("#settings").click()
+    for choice, outline in (("light", "rgb(53, 116, 179)"), ("dark", "rgb(130, 191, 255)")):
+        theme.select_option(choice)
+        for control in ("#undo", "#year", "#appearance"):
+            page.locator("#settings").focus()
+            page.keyboard.press("Tab")
+            page.locator(control).focus()
+            if page.locator(control).is_enabled():
+                expect(page.locator(control)).to_have_css("outline-color", outline)
+                expect(page.locator(control)).to_have_css("outline-style", "solid")
     for style in ("sandy", "editorial-web"):
         page.locator("#format").select_option(style)
         for palette in ("warm-paper", "ink", "pine", "wine"):
@@ -199,6 +209,9 @@ def appearance_and_print(browser, base, errors):
                 seen.append(page.evaluate(COLORS))
                 page.emulate_media(media="screen")
             assert seen[0] == seen[1], (style, palette, [x for x in zip(*seen) if x[0] != x[1]][:3])
+    page.emulate_media(media="print")
+    expect(page.locator(".module").first).to_have_css("break-inside", "avoid")
+    page.emulate_media(media="screen")
     page.locator("#lettering").select_option("shadow-black")
     page.locator("#module").select_option(index=1)
     page.locator("#tone").select_option("dark")
