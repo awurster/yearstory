@@ -1,0 +1,119 @@
+/* Generated from theme/tokens/tokens.json by tools/build-tokens.mjs. Do not edit by hand. */
+.sandy {
+  /* color */
+  --sn-color-paper: #efe9dc;
+  --sn-color-paper-tint: #e6dfcf;
+  --sn-color-card: color-mix(in srgb, var(--sn-color-paper) 55%, #fffdf6);
+  --sn-color-desk: #d9d4ca;
+  --sn-color-ink: #1c1a17;
+  --sn-color-muted: #5c564c;
+  --sn-color-hairline: #b9b09f;
+  --sn-color-accent: #a3201f;
+  --sn-color-accent-on-dark: #e9a59c;
+  --sn-color-box: #2b2724;
+  --sn-color-box-ink: #f3eee4;
+  --sn-color-bar: #111111;
+  --sn-color-bar-ink: #f1ede6;
+  --sn-color-leaf: #2f4a32;
+  --sn-color-air-blue: #27467a;
+  --sn-color-air-red: #b8312b;
+  /* font */
+  --sn-font-nameplate: "UnifrakturMaguntia", "Monomakh", Georgia, serif;
+  --sn-font-nameplate-cyrillic: "Monomakh", "UnifrakturMaguntia", Georgia, serif;
+  --sn-font-serif: "Lora", Georgia, "Times New Roman", serif;
+  --sn-font-grotesque: "Arimo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sn-font-script: "Marck Script", "Lora", cursive;
+  --sn-font-typewriter: "PT Mono", "Courier New", Courier, monospace;
+  --sn-font-label: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* text */
+  --sn-text-body: 1rem;
+  --sn-text-lead: clamp(1.1rem, 2vw, 1.5rem);
+  --sn-text-small: .93rem;
+  --sn-text-caption: .86rem;
+  --sn-text-label: .74rem;
+  --sn-text-headline: clamp(1.4rem, 2.4vw, 1.95rem);
+  --sn-text-chapter: clamp(1.8rem, 4.4vw, 3.2rem);
+  --sn-text-splash: clamp(2rem, 6vw, 4.6rem);
+  /* leading */
+  --sn-leading-body: 1.55;
+  --sn-leading-headline: 1.15;
+  --sn-leading-splash: 1.02;
+  /* tracking */
+  --sn-tracking-label: .14em;
+  --sn-tracking-headline-sans: -.015em;
+  /* space */
+  --sn-space-gap: clamp(1rem, 2vw, 1.6rem);
+  --sn-space-sheet: clamp(.9rem, 3vw, 2.4rem);
+  --sn-space-page: clamp(1.6rem, 4vw, 2.6rem);
+  --sn-space-touch: 44px;
+  /* layout */
+  --sn-layout-sheet: 78rem;
+  --sn-layout-column: 13.5rem;
+  /* border */
+  --sn-border-heavy: 2px solid var(--sn-color-ink);
+  --sn-border-thin: 1px solid var(--sn-color-ink);
+  --sn-border-hairline: 1px solid var(--sn-color-hairline);
+  --sn-border-dashed: 2px dashed var(--sn-color-ink);
+  --sn-border-dotted: 1px dotted var(--sn-color-hairline);
+  --sn-border-double: 4px double var(--sn-color-ink);
+  /* shadow */
+  --sn-shadow-sheet: 0 1px 2px rgb(0 0 0 / 12%), 0 10px 30px rgb(0 0 0 / 14%);
+  --sn-shadow-object: 0 1px 2px rgb(0 0 0 / 18%), 3px 8px 18px rgb(0 0 0 / 16%);
+  --sn-shadow-form: 3px 4px 0 rgb(0 0 0 / 8%);
+  /* texture */
+  --sn-texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --sn-texture-grain-opacity: 0.5;
+  --sn-texture-dots: radial-gradient(circle at center, #000 0 28%, transparent 42%);
+  --sn-texture-airmail: repeating-linear-gradient(-45deg, var(--sn-color-air-red) 0 14px, var(--sn-color-card) 14px 22px, var(--sn-color-air-blue) 22px 36px, var(--sn-color-card) 36px 44px);
+  --sn-texture-tape: rgb(235 225 190 / 78%);
+}
+
+.sandy[data-photos="grayscale"] {
+  --sn-color-air-blue: #2a2a2a;
+  --sn-color-air-red: #6f6f6f;
+}
+
+.sandy[data-photos="newsprint"] {
+  --sn-color-paper: #d7d4cc;
+  --sn-color-paper-tint: #cbc8bf;
+  --sn-color-card: color-mix(in srgb, var(--sn-color-paper) 80%, #fff);
+  --sn-color-desk: #bdb9b0;
+  --sn-color-hairline: #a19d93;
+  --sn-color-muted: #4f4b44;
+  --sn-color-accent: #34322f;
+  --sn-color-accent-on-dark: #c9c5bc;
+  --sn-color-leaf: #1c1a17;
+  --sn-color-air-blue: #1c1a17;
+  --sn-color-air-red: #5f5b55;
+  --sn-texture-grain-opacity: 0.75;
+  --sn-texture-tape: rgb(170 166 158 / 55%);
+}
+
+.sandy[data-palette="ink"]:not([data-photos="newsprint"]) {
+  --sn-color-paper: #f3f2ee;
+  --sn-color-paper-tint: #e5e3dd;
+  --sn-color-desk: #d6d5d1;
+  --sn-color-accent: #45423d;
+  --sn-color-accent-on-dark: #cfccc6;
+  --sn-color-hairline: #b5b3ad;
+}
+
+.sandy[data-palette="pine"]:not([data-photos="newsprint"]) {
+  --sn-color-paper: #edeee0;
+  --sn-color-paper-tint: #dfe3d0;
+  --sn-color-desk: #d2d6c8;
+  --sn-color-accent: #2f5a3c;
+  --sn-color-accent-on-dark: #b3d1b6;
+  --sn-color-box: #1f3327;
+  --sn-color-hairline: #aeb39e;
+}
+
+.sandy[data-palette="wine"]:not([data-photos="newsprint"]) {
+  --sn-color-paper: #f3e9e0;
+  --sn-color-paper-tint: #ead9d0;
+  --sn-color-desk: #dccfc7;
+  --sn-color-accent: #8c2f45;
+  --sn-color-accent-on-dark: #eab0bb;
+  --sn-color-box: #3e2028;
+  --sn-color-hairline: #c2ab9f;
+}

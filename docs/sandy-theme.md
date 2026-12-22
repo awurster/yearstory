@@ -1,0 +1,20 @@
+# Sandy: a family newspaper, integrated into YearStory
+
+Sandy is the flagship original newspaper theme, adapted from the separately supplied MIT design handoff. A warm paper sheet, blackletter Latin / historical Cyrillic nameplate, issue boxes, static news ticker, linked table of contents, seasonal stories, typographic headline rhythm, paper and ink tones and print treatments evoke a handmade annual newspaper. The public demo is deliberately fictional: four seasons, four articles, four existing CC0 stock photographs.
+
+## Use the theme
+
+- The public sample and new local drafts default to `theme.format: "sandy"`. Select another format under **Modules & layout → Format** without changing story copy or media. Existing formats continue to work, and existing edited local drafts are not migrated automatically. Only known exact old demo hashes are upgraded.
+- The editor uses the same canonical story, stable module IDs, plain-text editing, independently editable locales, JSON import/export, undo and autosave. The read-only sample stays independent of local drafts. All layout, palette, lettering, module kind and tone values remain supported. Contents and ticker are derived from localized story labels/titles and point to stable internal anchors.
+- **Light/Dark**, **Color/B&W**, **Newsprint**, and story language stay browser-local and separate from the story. Newsprint uses the Sandy handoff's lightweight CSS halftone treatment of the existing stock images. Print uses the browser print dialog and hides studio chrome.
+- Tokens live in [tokens.json](../examples/mobile-editor/themes/sandy/tokens/tokens.json), compiled [CSS variables](../examples/mobile-editor/themes/sandy/css/tokens.css), and the [adapter stylesheet](../examples/mobile-editor/themes/sandy/sandy.css). Use the [source adapter](../examples/mobile-editor/themes/sandy/reader.mjs) with the existing renderer and DOM edit function; no separate loader or handoff runtime is needed.
+
+## Safe assets and limits
+
+The copied token files and fonts are licensed MIT/OFL and the original four color photos match the public CC0 fixture byte-for-byte. See [license notices](../examples/mobile-editor/themes/sandy/LICENSES.md). No sample HTML or JSON from the handoff, video clips, personal data, original private images or separate edition content is shipped. The demo retains the strict same-origin CSP and stock-media allowlist; imported arbitrary image addresses are never fetched. No external font service or analytics. Paper texture uses CSS gradients, not data URIs or inline styles. The optional handoff photo processor (`python tools/sandy_print_photos.py FILES --out PRIVATE_DIR`, Pillow/numpy required) produces prepared grayscale/newsprint derivatives with no metadata; it is not invoked by the public demo.
+
+Sandy's independent optional edition schema (briefs, notices, forecast, postcard, video, photo viewer, pre-rendered HTML) is not part of this adapter. This is intentional: the current canonical story/editor does not support editing such extras, and the handoff's renderer accepts media URLs the public editor deliberately refuses. Ordinary story modules can carry quotes, stats, galleries and closing signatures. Hosted authenticated editing, private photos and actual family editions remain separate from this fictional demo.
+
+## Reproducible checks
+
+Run `python tools/validate_kit.py`, `python -m unittest discover -s tests -v`, `node --check examples/mobile-editor/app.js`, `node --check examples/mobile-editor/themes/sandy/reader.mjs`, then `python tools/browser_qa.py` with Playwright/Chromium installed. `CHROMIUM_PATH` optionally points to a locally installed Chromium executable. CI runs all checks on each branch push. The new browser assertions cover the Sandy nameplate, contents anchors, newsprint persistence, four languages at 320–1440px, print chrome, format switching, inline title changes updating contents, undo, stock loads, hostile imports and isolated browser-local backups. The execution environment had only a broken Chromium wrapper, so the browser suite must be confirmed by CI before the flagship rollout.

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>YearStory · Editor demo</title>
-  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../themes/sandy/sandy.css">
   <script type="module" src="../app.js"></script>
 </head>
 <body data-mode="editor">
@@ -12,6 +12,8 @@
     <div class="topline"><strong>YearStory <small>Studio</small></strong><span id="status" role="status" aria-live="polite">Loading…</span><div class="display-controls" aria-label="Display preferences">
   <button id="appearance" class="view-button" type="button" aria-label="Dark mode" aria-pressed="false" title="Toggle light and dark mode">Light</button>
   <button id="monochrome" class="view-button" type="button" aria-label="Black and white mode" aria-pressed="false" title="Toggle color and black and white">Color</button>
+  <button id="newsprint" class="view-button" type="button" aria-pressed="false" title="Newspaper halftone photos">Newsprint</button>
+  <button id="print" class="view-button" type="button">Print</button>
   <div id="locale" class="language-buttons" role="group" aria-label="Story language"></div>
 </div></div>
     <div class="toolbar">
@@ -24,7 +26,8 @@
     <p class="hint">Fictional, local-only demo. Tap story text to edit. Use JSON backup to keep a copy. Do not enter sensitive content.</p>
     <section id="panel" hidden aria-label="Story controls">
       <div class="controls">
-        <label>Theme<select id="palette"><option value="warm-paper">Warm paper</option><option value="ink">Ink</option><option value="pine">Pine</option><option value="wine">Wine</option></select></label>
+        <label>Format<select id="format"><option value="sandy">Sandy newspaper</option><option value="editorial-web">Classic editorial</option><option value="photo-journal">Photo journal</option><option value="festive-letter">Festive letter</option><option value="print">Print letter</option></select></label>
+        <label>Palette<select id="palette"><option value="warm-paper">Warm paper</option><option value="ink">Ink</option><option value="pine">Pine</option><option value="wine">Wine</option></select></label>
         <label>Headlines<select id="lettering"><option value="ink">Ink</option><option value="shadow-black">White + black shadow</option><option value="shadow-wine">White + wine shadow</option><option value="shadow-pine">White + pine shadow</option></select></label>
         <label>Module<select id="module"></select></label>
         <label>Position<select id="layout"><option value="stack">Stack</option><option value="split">Photo right</option><option value="reverse">Photo left</option><option value="full">Full width</option></select></label>

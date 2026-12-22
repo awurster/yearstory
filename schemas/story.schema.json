@@ -36,6 +36,7 @@
       "properties": {
         "format": {
           "enum": [
+            "sandy",
             "editorial-web",
             "photo-journal",
             "festive-letter",

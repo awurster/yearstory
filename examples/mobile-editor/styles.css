@@ -29,3 +29,5 @@ body[data-appearance=dark] .frame{background:#363831;color:#dbd9d0}
 body[data-monochrome=true] #story{filter:grayscale(1)}
 .reader-footer a:not(.reader-link){color:inherit}
 @media(max-width:600px){.display-controls{width:100%;justify-content:flex-end}.topline #status{max-width:48%}}
+
+.sn-photo-print+.frame,.frame+.sn-photo-print{margin-top:10px}

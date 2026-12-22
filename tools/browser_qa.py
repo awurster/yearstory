@@ -1,5 +1,6 @@
 """End-to-end test of the fictional demo using an isolated local Chromium."""
 import json
+import os
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -24,7 +25,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def run(base):
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
         context = browser.new_context(accept_downloads=True)
         page = context.new_page()
         errors, requests = [], []
@@ -34,6 +35,13 @@ def run(base):
         assert "object-src 'none'" in response.headers["content-security-policy"]
         expect(page.locator(".module")).to_have_count(4)
         expect(page.locator(".stock-photo")).to_have_count(4)
+        expect(page.locator("#story")).to_have_class("sandy")
+        expect(page.locator(".sn-masthead .masthead")).to_have_text(SAMPLE["cover"]["en"]["masthead"])
+        expect(page.locator(".sn-ticker a")).to_have_count(4)
+        expect(page.locator(".sn-contents a")).to_have_count(4)
+        for link in page.locator(".sn-contents a").all():
+            assert page.locator(link.get_attribute("href")).count() == 1
+        expect(page.locator(".sn-issue strong")).to_have_text(str(SAMPLE["year"]))
         for img in page.locator(".stock-photo").all():
             img.scroll_into_view_if_needed()
             expect(img).to_have_js_property("complete", True)
@@ -43,6 +51,13 @@ def run(base):
             expect(page.locator("#story")).to_have_attribute("lang", code)
             expect(page.locator("h1 span").first).to_have_text(SAMPLE["cover"][code]["title"])
             expect(page.locator(".module h2").first).to_have_text(SAMPLE["modules"][0]["copy"][code]["title"])
+        page.locator("#newsprint").click()
+        expect(page.locator("#story")).to_have_attribute("data-photos","newsprint")
+        page.reload()
+        expect(page.locator("#newsprint")).to_have_attribute("aria-pressed","true")
+        expect(page.locator("#story")).to_have_attribute("data-photos","newsprint")
+        page.locator("#newsprint").click()
+        expect(page.locator("#story")).to_have_attribute("data-photos","color")
         page.locator("#appearance").click()
         page.locator("#monochrome").click()
         expect(page.locator("body")).to_have_attribute("data-appearance", "dark")
@@ -50,6 +65,16 @@ def run(base):
         for width in (320, 390, 430, 1440):
             page.set_viewport_size({"width":width, "height":900})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        for lang_code in ("en","es","de","uk"):
+            page.locator(f'[data-lang="{lang_code}"]').click()
+            for width in (320,390,430,820,1440):
+                page.set_viewport_size({"width":width,"height":900})
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (lang_code,width)
+        page.locator('[data-lang="en"]').click()
+        page.emulate_media(media="print")
+        expect(page.locator(".studio")).to_be_hidden()
+        expect(page.locator(".sn-ticker")).to_be_hidden()
+        page.emulate_media(media="screen")
         page.goto(base+"editor/")
         expect(page.locator(".module")).to_have_count(4)
         expect(page.locator("body")).to_have_attribute("data-appearance", "dark")
@@ -69,6 +94,16 @@ def run(base):
         expect(peer.locator("h1 span").first).to_have_text(SAMPLE["cover"]["en"]["title"])
         expect(peer.locator("body")).to_have_attribute("data-appearance", "light")
         page.locator("#settings").click()
+        page.locator("#format").select_option("editorial-web")
+        expect(page.locator(".sn-masthead")).to_have_count(0)
+        page.locator("#format").select_option("sandy")
+        expect(page.locator(".sn-masthead")).to_have_count(1)
+        module_title=page.locator(".module h2").first
+        module_title.fill("Edited seasonal headline")
+        module_title.blur()
+        expect(page.locator(".sn-contents a").first).to_contain_text("Edited seasonal headline")
+        page.locator("#undo").click()
+        expect(module_title).to_have_text(SAMPLE["modules"][0]["copy"]["en"]["title"])
         with page.expect_download() as downloaded:
             page.locator("#export").click()
         draft=json.loads(Path(downloaded.value.path()).read_text())
@@ -99,10 +134,11 @@ def run(base):
         page.locator("#reset").click()
         expect(title).to_have_text(SAMPLE["cover"]["en"]["title"])
         expect(page.locator(".stock-photo")).to_have_count(4)
+        expect(page.locator(".sn-contents a")).to_have_count(4)
         assert all(r.startswith(base) for r in requests), requests
         assert not errors, errors
         browser.close()
-    print("Browser QA passed: seasonal images, four languages, view preferences, responsive layout, storage isolation, export, hostile imports, preview, reset, and same-origin requests.")
+    print("Browser QA passed: Sandy masthead and navigation, seasonal images, four languages, print, appearance and photo styles, responsive layout, format selection, inline navigation refresh, undo, storage isolation, export, hostile imports, preview, reset, and same-origin requests.")
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ description: Choose a distinct mobile-first format, editorial theme, typography,
 
 # Design the story
 
-Read the [editor contract](../../docs/editor-contract.md#reader-design). Suggest one attractive default based on story tone, then offer a few compact choices the user can switch later. Examples: long-form newspaper-inspired feature, minimalist personal journal, photo-led scrapbook, short festive letter, printable PDF or accessible standalone HTML.
+Read the [editor contract](../../docs/editor-contract.md#reader-design). Suggest one attractive default based on story tone, then offer a few compact choices the user can switch later. Sandy is the flagship original newspaper format (`theme.format: sandy`); its alternative formats remain selectable. See [Sandy design and integration](../../docs/sandy-theme.md). Examples: long-form newspaper-inspired feature, minimalist personal journal, photo-led scrapbook, short festive letter, printable PDF or accessible standalone HTML.
 
 - Decide title voice, body voice, color palette, typography, image scale and spacing together. Default to legible warm paper, bold editorial headline, serif body and a restrained accent; avoid unnecessary hero clutter, generic stock cards and redundant badges. Distinct from existing publishers.
 - Use a cover that reflects the actual year, compact navigation, alternating prose/photo rhythm, season or event breaks, pull quotes and honest photo slots. Keep meaningful text only. If the story is sensitive, use restraint and let authentic photos and words carry it.
