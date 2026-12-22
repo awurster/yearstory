@@ -222,6 +222,25 @@ def appearance_and_print(browser, base, errors):
     context.close()
 
 
+def print_margins(browser, base, errors):
+    """Text keeps its distance from the paper's edge, even with "Margins: None" in the print dialog."""
+    page = browser.new_page(viewport={"width": 1200, "height": 900}, bypass_csp=True)
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(base + "/", wait_until="networkidle")
+    assert page.locator("#story img[loading=lazy]").count() == 0, "photos you haven't scrolled to would print blank"
+    page.add_style_tag(content="@page{margin:0!important}")
+    document = pypdfium2.PdfDocument(page.pdf(format="A4", print_background=True, prefer_css_page_size=False))
+    assert len(document) >= 2
+    for number in range(len(document)):
+        sheet = document[number]
+        width, height = sheet.get_size()
+        text = sheet.get_textpage()
+        boxes = [text.get_charbox(i) for i in range(text.count_chars()) if text.get_text_range(i, 1).strip()]
+        assert min(b[0] for b in boxes) > 28 and max(b[2] for b in boxes) < width - 28, f"side margin on page {number + 1}"
+        assert min(b[1] for b in boxes) > 28 and max(b[3] for b in boxes) < height - 28, f"top or bottom margin on page {number + 1}"
+    page.close()
+
+
 def read_pdf(page, paper):
     """Make a PDF through the dialog, then return its text, photo count, size and page count."""
     page.locator("#print").click()
@@ -468,6 +487,7 @@ def run(base):
         expect(page.locator(".stock-photo")).to_have_count(4)
         expect(page.locator(".sn-contents a")).to_have_count(4)
         appearance_and_print(browser, base, errors)
+        print_margins(browser, base, errors)
         pdf_download(browser, base, errors)
         feedback(browser, base, errors)
         first_time_user(browser, base, errors)
