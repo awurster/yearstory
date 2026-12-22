@@ -10,6 +10,8 @@ Two or three photos for each memory is plenty. If you use the editor instead, ta
 
 **If an iPhone photo won't open,** it's probably a HEIC file. On a Mac, open Photos and choose **File > Export > Export Photos**, then set **Photo Kind** to **JPEG** ([Apple's steps](https://support.apple.com/guide/photos/export-photos-videos-and-slideshows-pht6e157c5f/mac)).
 
+**Live Photos are added as still pictures.** The movement and sound are left out, and they wouldn't work on paper or in a PDF anyway. Pick a Live Photo as you would any other. To use a different moment from it, change it on your iPhone first: open it in Photos, tap **Edit**, tap the Live Photo button, slide to the moment you want and tap **Make Key Photo**.
+
 For the assistant: leave out receipts, screenshots and near-duplicates, and say which ones you left out. If a photo's date or place doesn't match the story, ask. Check before using photos of children or of anyone who might mind.
 
 The rest of this page is optional. It helps with a large collection, or when an authorized photo connector is available.

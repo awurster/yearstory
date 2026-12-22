@@ -29,6 +29,7 @@ export async function savePhoto(id,blob){
 }
 // Redrawing makes a smaller copy and leaves out location and camera details.
 export async function preparePhoto(file){
+  if(file.type.startsWith("video/"))throw new Error("That's a video. Pick a photo instead. A Live Photo is added as a still picture.");
   let bitmap;
   try{bitmap=await createImageBitmap(file);}
   catch{

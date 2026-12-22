@@ -1,8 +1,9 @@
 // Lays the story out as a paged PDF on this device. Nothing is uploaded.
 // The page design lives here, separate from the web layout, so every reader and printer gets the same pages.
 const base = new URL(".",import.meta.url);
-const SIZES = {A4:[595.28,841.89],Letter:[612,792]};
-const MARGIN = 44, FOOT = 60, GAP = 18, DPI = 200, MAX_PHOTO = 300, MAX_BESIDE = 215;
+// Phone pages are screen-sized with one column, because A4 text is too small to read on a phone.
+const SIZES = {A4:[595.28,841.89],Letter:[612,792],Phone:[390,720]};
+const GAP = 18, DPI = 210, MAX_BESIDE = 215;
 const FACES = {
   serif:["lora-latin-400-normal","lora-cyrillic-400-normal",'400 1px "Lora",Georgia,serif'],
   italic:["lora-latin-400-italic","lora-cyrillic-400-italic",'italic 400 1px "Lora",Georgia,serif'],
@@ -38,6 +39,7 @@ function loadLibraries(){
 export async function buildPDF({story,lang,paper="A4",photo,gray=false}){
   const lib=await loadLibraries(), pdf=await lib.PDFDocument.create();
   pdf.registerFontkit(globalThis.fontkit);
+  const narrow=paper==="Phone", MARGIN=narrow?22:44, FOOT=narrow?48:60, MAX_PHOTO=narrow?430:300;
   const [PW,PH]=SIZES[paper]??SIZES.A4, W=PW-2*MARGIN, BOTTOM=PH-FOOT;
   const words=WORDS[lang]??WORDS.en, cover=story.cover[lang], accent=ACCENTS[story.theme.palette]??ACCENTS["warm-paper"];
   const color=hex=>lib.rgb(...[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));
@@ -136,7 +138,7 @@ export async function buildPDF({story,lang,paper="A4",photo,gray=false}){
     const paragraphs=styled(text,style).split("\n");
     paragraphs.forEach((paragraph,p)=>{
       if(!paragraph.trim()){if(p&&p<paragraphs.length-1)y+=style.lead*.5;return;}
-      const list=chunks(paragraph,style,W/3);let i=0,first=true;
+      const list=chunks(paragraph,style,narrow?W:W/3);let i=0,first=true;
       while(i<list.length){
         if(!fits(style.lead)){
           // Finish on this page when a single line is left over.
@@ -165,7 +167,7 @@ export async function buildPDF({story,lang,paper="A4",photo,gray=false}){
       on.drawImage(await pdf.embedJpg(await blob.arrayBuffer()),{x,y:PH-top-h,width:w,height:h});
     });
   }
-  const CAPTION={face:"italic",size:9,lead:12.5,align:"center",color:MUTED};
+  const CAPTION={face:"italic",size:narrow?12:9,lead:narrow?16.5:12.5,align:"center",color:MUTED};
   function framed(p,caption,x,top,w,max){
     const s=scaled(p,w-10,max), captionH=height(caption,CAPTION,w-14), total=s.h+10+(captionH?captionH+5:0), on=page;
     jobs.push(()=>on.drawRectangle({x,y:PH-top-total,width:w,height:total,borderColor:color(HAIRLINE),borderWidth:.6}));
@@ -183,28 +185,29 @@ export async function buildPDF({story,lang,paper="A4",photo,gray=false}){
       if(!fits(full)){const photoH=scaled(list[0],W-10,max).h, room=BOTTOM-y-(full-photoH);if(room>=photoH*.6)max=room;else newPage();}
       y+=framed(list[0],caption,MARGIN,y,W,max)+8;return;
     }
-    const cell=(W-GAP)/2;
-    for(let i=0;i<list.length;i+=2){
-      const row=list.slice(i,i+2), last=i+2>=list.length, captionH=last?height(caption,CAPTION,W)+8:0;
-      const h=Math.max(...row.map(p=>framedHeight(p,"",cell,230)));need(h+captionH);
-      row.forEach((p,k)=>framed(p,"",row.length===1?MARGIN+(W-cell)/2:MARGIN+k*(cell+GAP),y,cell,230));y+=h+8;
+    const across=narrow?1:2, cell=narrow?W:(W-GAP)/2, tall=narrow?MAX_PHOTO:230;
+    for(let i=0;i<list.length;i+=across){
+      const row=list.slice(i,i+across), last=i+across>=list.length, captionH=last?height(caption,CAPTION,W)+8:0;
+      const h=Math.max(...row.map(p=>framedHeight(p,"",cell,tall)));need(h+captionH);
+      row.forEach((p,k)=>framed(p,"",row.length===1?MARGIN+(W-cell)/2:MARGIN+k*(cell+GAP),y,cell,tall));y+=h+8;
       if(last&&caption)y=block(caption,CAPTION,MARGIN,y,W)+4;
     }
   }
 
-  const LABEL={face:"sansBold",size:8,lead:11,track:.9,upper:true,color:accent};
-  const BODY={face:"serif",size:10.8,lead:16.2}, CONTENTS={face:"sansBold",size:11,lead:15,track:.5,upper:true};
+  const LABEL={face:"sansBold",size:narrow?10:8,lead:narrow?14:11,track:.9,upper:true,color:accent};
+  const BODY={face:"serif",size:narrow?15:10.8,lead:narrow?22.5:16.2}, CONTENTS={face:"sansBold",size:narrow?13:11,lead:narrow?18:15,track:.5,upper:true};
 
   // Cover
-  const side=82, plate=/[\u0400-\u052f]/.test(cover.masthead??"")?"nameplateCyrillic":"nameplate";
-  const mid=W-2*side-24, name=cover.masthead?shrink(cover.masthead,{face:plate,size:46,lead:50,align:"center"},mid,24):null;
-  const tiny={face:"sansBold",size:7,lead:9.5,track:.4,upper:true,align:"center"};
+  const side=narrow?120:82, plate=/[\u0400-\u052f]/.test(cover.masthead??"")?"nameplateCyrillic":"nameplate";
+  const mid=narrow?W:W-2*side-24, name=cover.masthead?shrink(cover.masthead,{face:plate,size:46,lead:50,align:"center"},mid,24):null;
+  const tiny={face:"sansBold",size:narrow?8:7,lead:narrow?11:9.5,track:.4,upper:true,align:"center"};
   const yearH=height(words.year,tiny,side-12)+20, editionH=height(cover.edition,tiny,side-12), nameH=name?height(cover.masthead,name,mid):0;
-  const topH=Math.max(50,nameH,yearH+12,editionH+14), start=y;
+  if(narrow&&name){block(cover.masthead,name,MARGIN,y,mid);y+=nameH+10;}
+  const topH=Math.max(50,narrow?0:nameH,yearH+12,editionH+14), start=y;
   const frame=(x,h)=>{const on=page,top=start+(topH-h)/2;jobs.push(()=>on.drawRectangle({x,y:PH-top-h,width:side,height:h,borderColor:color(INK),borderWidth:.8}));return top;};
   let at=frame(MARGIN,yearH+12)+6;at=block(words.year,tiny,MARGIN+6,at,side-12);block(String(story.year),{face:"bold",size:16,lead:20,align:"center"},MARGIN,at,side);
   if(cover.edition)block(cover.edition,tiny,PW-MARGIN-side+6,frame(PW-MARGIN-side,editionH+14)+7,side-12);
-  if(name)block(cover.masthead,name,MARGIN+side+12,start+(topH-nameH)/2,mid);
+  if(name&&!narrow)block(cover.masthead,name,MARGIN+side+12,start+(topH-nameH)/2,mid);
   y=start+topH+10;rule(MARGIN,PW-MARGIN,y,1.4,INK);rule(MARGIN,PW-MARGIN,y+3,.6,INK);y+=GAP;
 
   const shown=story.modules.map((m,index)=>{
@@ -213,12 +216,13 @@ export async function buildPDF({story,lang,paper="A4",photo,gray=false}){
     return empty?null:{m,c,pics,stats,index};
   }).filter(Boolean);
   const entries=shown.filter(({c})=>c.title||c.label).map(({m,c})=>{const short=clean(c.label).split("·")[0].trim()||clean(c.title);return {id:m.id,short,title:c.title&&clean(c.title)!==short?clean(c.title):""};});
-  const list=entries.length>30?[]:entries, beside=list.length>0&&list.length<=8;
-  const listW=beside?150:(W-2*GAP)/3;
+  const list=entries.length>30?[]:entries, beside=!narrow&&list.length>0&&list.length<=8, columns=narrow?1:3;
+  const listW=beside?150:(W-(columns-1)*GAP)/columns;
   function entry(e,n,x,top,w){
-    const h={face:"bold",size:10.5,lead:14}, s={face:"sans",size:7.8,lead:10.5,color:MUTED}, on=page;
-    block(n+".",{face:"sansBold",size:8,lead:14,color:accent},x,top+1,16);
-    let end=block(e.short,h,x+16,top,w-16);if(e.title)end=block(e.title,s,x+16,end,w-16);
+    const h={face:"bold",size:narrow?15:10.5,lead:narrow?20:14}, s={face:"sans",size:narrow?11:7.8,lead:narrow?15:10.5,color:MUTED}, on=page;
+    const indent=narrow?24:16;
+    block(n+".",{face:"sansBold",size:narrow?11:8,lead:14,color:accent},x,top+(narrow?3:1),indent);
+    let end=block(e.short,h,x+indent,top,w-indent);if(e.title)end=block(e.title,s,x+indent,end,w-indent);
     links.push({on,rect:[x,PH-end-2,x+w,PH-top],id:e.id});rule(x,x+w,end+3);return end+7;
   }
   if(beside){
@@ -228,15 +232,15 @@ export async function buildPDF({story,lang,paper="A4",photo,gray=false}){
     float={side:"right",width:listW+GAP,bottom:top};
   }
   const splash={face:"bold",size:38,lead:41};
-  if(clean(cover.byline).trim()){flow(cover.byline,{face:"script",size:14,lead:19,color:accent});y+=2;}
+  if(clean(cover.byline).trim()){flow(cover.byline,{face:"script",size:narrow?18:14,lead:narrow?24:19,color:accent});y+=2;}
   if(clean(cover.title).trim())flow(cover.title,splash);
   if(clean(cover.accent).trim())flow(cover.accent,{...splash,color:accent});
-  if(clean(cover.deck).trim()){y+=7;flow(cover.deck,{face:"italic",size:13,lead:19,color:MUTED});}
+  if(clean(cover.deck).trim()){y+=7;flow(cover.deck,{face:"italic",size:narrow?16:13,lead:narrow?23:19,color:MUTED});}
   if(float)y=Math.max(y,float.bottom);
   float=null;
   if(!beside&&list.length){
     y+=GAP;need(80);y=block(words.contents,CONTENTS,MARGIN,y,W)+3;rule(MARGIN,PW-MARGIN,y,1.4,INK);y+=6;
-    for(let i=0;i<list.length;i+=3){need(45);y=Math.max(...list.slice(i,i+3).map((e,k)=>entry(e,i+k+1,MARGIN+k*(listW+GAP),y,listW)));}
+    for(let i=0;i<list.length;i+=columns){need(45);y=Math.max(...list.slice(i,i+columns).map((e,k)=>entry(e,i+k+1,MARGIN+k*(listW+GAP),y,listW)));}
   }
   photosBelow(pictures(story.coverPhotoId?[story.coverPhotoId]:[]),cover.caption);
   y+=GAP;
@@ -246,7 +250,7 @@ export async function buildPDF({story,lang,paper="A4",photo,gray=false}){
     const look=(index+2)%3, heading=m.kind==="section"?{face:"bold",size:24,lead:28,align:"center"}:
       look===0?{face:"sansBold",size:20,lead:24}:look===1?{face:"sansBold",size:18,lead:23,upper:true,underline:true}:{face:"bold",size:21,lead:25};
     const text=["label","title","body","quote","signature"].some(k=>clean(c[k]).trim())||stats.length||m.link;
-    const floating=pics.length===1&&text&&["split","reverse"].includes(m.layout);
+    const floating=!narrow&&pics.length===1&&text&&["split","reverse"].includes(m.layout);
     const fw=(W-GAP)*.47, w=floating?W-fw-GAP:W;
     const head=(c.label?height(c.label,LABEL,w)+9:0)+(c.title?height(c.title,heading,w)+8:0);
     const least=GAP+head+Math.min(c.body?3*BODY.lead:0,height(c.body,BODY,w))+(!c.body&&(c.quote||stats.length)?60:0);
@@ -265,9 +269,9 @@ export async function buildPDF({story,lang,paper="A4",photo,gray=false}){
     if(clean(c.quote).trim()){const q={face:"italic",size:16,lead:23,align:"center"};need(60);let b=box();rule(b.x,b.x+b.w,y+2);y+=9;flow(c.quote,q);b=box();rule(b.x,b.x+b.w,y+5);y+=14;}
     if(clean(c.signature).trim()){flow(c.signature,{face:"script",size:19,lead:25,color:accent});y+=4;}
     if(stats.length){
-      const columns=Math.min(stats.length,floating&&box().w<W?2:4);
+      const columns=Math.min(stats.length,narrow||floating&&box().w<W?2:4);
       for(let i=0;i<stats.length;i+=columns){
-        const b=box(), cw=(b.w-(columns-1)*12)/columns, small={face:"sans",size:8.5,lead:11.5,color:MUTED}, big={face:"bold",size:20,lead:25,color:accent};
+        const b=box(), cw=(b.w-(columns-1)*12)/columns, small={face:"sans",size:narrow?12:8.5,lead:narrow?16:11.5,color:MUTED}, big={face:"bold",size:20,lead:25,color:accent};
         const row=stats.slice(i,i+columns).map(s=>({value:[s.value,s.unit].filter(v=>v!=="").join(" "),label:s.label[lang]??"",note:["estimated","mixed"].includes(s.certainty)?words.approx:s.certainty==="unknown"?words.unknown:""}));
         const h=Math.max(...row.map(s=>height(s.value,big,cw)+height(s.label,small,cw)+height(s.note,small,cw)))+14;
         const before=page;need(h);const now=page===before?b:box();
@@ -277,7 +281,7 @@ export async function buildPDF({story,lang,paper="A4",photo,gray=false}){
       y+=6;
     }
     if(m.link){
-      const s={face:"sansBold",size:9.5,lead:14,color:accent,underline:true};need(s.lead);const b=box(), label=clean(c.linkLabel).trim()||words.more, on=page;
+      const s={face:"sansBold",size:narrow?14:9.5,lead:narrow?20:14,color:accent,underline:true};need(s.lead);const b=box(), label=clean(c.linkLabel).trim()||words.more, on=page;
       const end=block(label,s,b.x,y,b.w);links.push({on,rect:[b.x,PH-end,b.x+b.w,PH-y],url:m.link});y=end+8;
     }
     if(floating&&float)y=Math.max(y,float.bottom);
@@ -287,7 +291,7 @@ export async function buildPDF({story,lang,paper="A4",photo,gray=false}){
   }
 
   // Footers
-  const footer={face:"sans",size:7.5,lead:10,color:MUTED}, titleText=clean(cover.masthead||[cover.title,cover.accent].filter(Boolean).join(" ")).replace(/\n/g," ").trim();
+  const footer={face:"sans",size:narrow?9:7.5,lead:12,color:MUTED}, titleText=clean(cover.masthead||[cover.title,cover.accent].filter(Boolean).join(" ")).replace(/\n/g," ").trim();
   const footText=titleText+(titleText?" · ":"")+story.year;
   pages.forEach((p,i)=>{
     rule(MARGIN,PW-MARGIN,PH-34,.5,HAIRLINE,p);
@@ -305,5 +309,5 @@ export async function buildPDF({story,lang,paper="A4",photo,gray=false}){
     link.on.node.addAnnot(pdf.context.register(note));
   }
   pdf.setTitle(footText,{showInWindowTitleBar:true});pdf.setLanguage(lang);pdf.setCreator("YearStory");pdf.setProducer("YearStory (pdf-lib)");
-  return {pages:pages.length,file:new File([await pdf.save()],`family-newsletter-${story.year}.pdf`,{type:"application/pdf"})};
+  return {pages:pages.length,file:new File([await pdf.save()],`family-newsletter-${story.year}${narrow?"-phone":""}.pdf`,{type:"application/pdf"})};
 }

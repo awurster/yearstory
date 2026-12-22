@@ -5,7 +5,7 @@
   <select id="appearance" aria-label="Theme"><option value="system">System theme</option><option value="light">Light theme</option><option value="dark">Dark theme</option></select>
   <button id="monochrome" class="view-button" type="button" aria-pressed="false">Black &amp; white</button>
   <button id="newsprint" class="view-button" type="button" aria-pressed="false" title="Newspaper halftone photos">Newsprint</button>
-  <button id="print" class="view-button" type="button">Print</button>
+  <button id="print" class="view-button" type="button">Print or share</button>
   <div id="locale" class="language-buttons" role="group" aria-label="Story language"></div>
 </div></div>
 <div class="toolbar"><button id="start" class="primary" type="button">Start my own</button><a class="quiet-link" href="editor/">Try the editor</a></div>
@@ -17,11 +17,19 @@
   <p id="start-status" role="status" aria-live="polite"></p>
   <div class="toolbar"><button id="start-copy" class="primary" type="button">Copy the message</button><button id="start-close" type="button">Close</button></div>
 </dialog>
-<dialog id="pdf-dialog" aria-labelledby="pdf-title">
-  <h2 id="pdf-title">Print or share a PDF</h2>
-  <p>This is the fictional sample. Every printer and phone gets the same pages.</p>
-  <label>Paper <select id="paper"><option value="A4">A4</option><option value="Letter">US Letter</option></select></label>
-  <p id="pdf-status" role="status" aria-live="polite"></p>
-  <div class="toolbar"><button id="pdf-share" class="primary" type="button" hidden>Share</button><a id="pdf-download" class="reader-link" hidden>Download PDF</a><a id="pdf-open" class="reader-link" target="_blank" hidden>Open to print</a><button id="pdf-close" type="button">Close</button></div>
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <h2 id="share-title">Print or share</h2>
+  <p>This is the fictional sample.</p>
+  <section class="way"><h3>Print it</h3>
+    <p>Fixed pages that come out the same on every printer.</p>
+    <label>Paper <select id="paper"><option value="A4">A4</option><option value="Letter">US Letter</option></select></label>
+    <div class="toolbar"><a id="print-open" class="reader-link" target="_blank" hidden>Open to print</a><span id="print-status" role="status" aria-live="polite"></span></div>
+  </section>
+  <section class="way"><h3>Send a PDF</h3>
+    <p>For WhatsApp, Telegram or email. Phone pages are easier to read on a small screen.</p>
+    <label>Pages <select id="pdf-size"><option value="Phone">Phone</option><option value="A4">A4</option><option value="Letter">US Letter</option></select></label>
+    <div class="toolbar"><button id="pdf-share" class="primary" type="button" hidden>Share</button><a id="pdf-download" class="reader-link" hidden>Download PDF</a><span id="pdf-status" role="status" aria-live="polite"></span></div>
+  </section>
+  <div class="toolbar"><button id="share-close" type="button">Close</button></div>
 </dialog>
 <noscript>Enable JavaScript to view this sample.</noscript></body></html>
