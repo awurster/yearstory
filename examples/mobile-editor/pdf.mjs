@@ -297,9 +297,11 @@ export async function buildPDF({story,lang,paper="A4",photo,gray=false}){
 
   for(const f of Object.values(fonts).flat())if(f.used)f.embedded=await pdf.embedFont(f.bytes,{features:{liga:false,clig:false}});
   for(const job of jobs)await job();
+  // Hex keeps brackets and backslashes in an address from being read as PDF code.
+  const address=url=>{try{return lib.PDFHexString.of(Array.from(new TextEncoder().encode(new URL(url).href),b=>b.toString(16).padStart(2,"0")).join(""));}catch{return null;}};
   for(const link of links){
-    const target=link.id&&anchors.get(link.id);if(link.id&&!target)continue;
-    const note=pdf.context.obj({Type:"Annot",Subtype:"Link",Rect:link.rect,Border:[0,0,0],...(target?{Dest:[target[0].ref,"XYZ",null,target[1],null]}:{A:{Type:"Action",S:"URI",URI:lib.PDFString.of(new URL(link.url).href)}})});
+    const target=link.id&&anchors.get(link.id), uri=link.url&&address(link.url);if(!target&&!uri)continue;
+    const note=pdf.context.obj({Type:"Annot",Subtype:"Link",Rect:link.rect,Border:[0,0,0],...(target?{Dest:[target[0].ref,"XYZ",null,target[1],null]}:{A:{Type:"Action",S:"URI",URI:uri}})});
     link.on.node.addAnnot(pdf.context.register(note));
   }
   pdf.setTitle(footText,{showInWindowTitleBar:true});pdf.setLanguage(lang);pdf.setCreator("YearStory");pdf.setProducer("YearStory (pdf-lib)");

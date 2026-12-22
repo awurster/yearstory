@@ -1,5 +1,6 @@
 """End-to-end test of the fictional demo using an isolated local Chromium."""
 import base64
+import ctypes
 import json
 import os
 import tempfile
@@ -223,7 +224,24 @@ def read_pdf(page, paper):
             left, bottom, right, top = words.get_charbox(i)
             assert 30 <= left and right <= width - 30 and 15 <= bottom and top <= height - 30, (text[-1][i:i + 20], left, bottom)
         photos += sum(1 for item in sheet.get_objects() if item.type == 3 and item.get_px_size()[0] > 300)
-    return " ".join(" ".join(text).split()), photos, len(data), len(document)
+    return " ".join(" ".join(text).split()), photos, len(data), len(document), pdf_links(document)
+
+
+def pdf_links(document):
+    """Every web address the PDF links to, and proof that links hold no other kind of action."""
+    raw, found = pypdfium2.raw, []
+    for sheet in document:
+        position, link = ctypes.c_int(0), raw.FPDF_LINK()
+        while raw.FPDFLink_Enumerate(sheet, position, link):
+            action = raw.FPDFLink_GetAction(link)
+            if not action:
+                continue
+            assert raw.FPDFAction_GetType(action) == raw.PDFACTION_URI
+            size = raw.FPDFAction_GetURIPath(document, action, None, 0)
+            buffer = ctypes.create_string_buffer(size)
+            raw.FPDFAction_GetURIPath(document, action, buffer, size)
+            found.append(buffer.value.decode())
+    return found
 
 
 def pdf_download(browser, base, errors):
@@ -235,7 +253,7 @@ def pdf_download(browser, base, errors):
     expect(page.locator(".module")).to_have_count(4)
     for code, paper in (("en", "A4"), ("uk", "Letter")):
         page.locator(f'[data-lang="{code}"]').click()
-        text, photos, size, pages = read_pdf(page, paper)
+        text, photos, size, pages, _ = read_pdf(page, paper)
         for module in SAMPLE["modules"]:
             assert " ".join(module["copy"][code]["body"].split())[:40] in text, (code, text)
         assert (photos, pages) == (4, 2) and size < 1_500_000, (photos, pages, size)
@@ -252,13 +270,17 @@ def pdf_download(browser, base, errors):
         module["copy"]["en"].update(title=f"Chapter {i}", body=" ".join(f"s{i}w{n}" for n in range(60 * i + 5)) + "\n\nŁukasz 🎉 " + "x" * 200)
         sections.append(module)
     sections[1]["statItems"] = [{"label": {"en": "driven"}, "value": 4100, "unit": "km", "method": "m", "certainty": "estimated"}]
+    addresses = ["https://en.wikipedia.org/wiki/Mercury_(planet)", "https://example.org/)/S/JavaScript/JS(app.alert(1))", "https://example.org/(open"]
+    for module, address in zip(sections, addresses):
+        module["link"] = address
     story["modules"] = sections
     page.locator("#file").set_input_files({"name": "long.json", "mimeType": "application/json", "buffer": json.dumps(story).encode()})
     expect(page.locator(".module")).to_have_count(12)
-    text, photos, size, pages = read_pdf(page, "A4")
+    text, photos, size, pages, links = read_pdf(page, "A4")
     found = text.split()
     for i in range(12):
         assert [w for w in found if w.startswith(f"s{i}w")] == [f"s{i}w{n}" for n in range(60 * i + 5)], i
+    assert links == addresses, links
     assert "4100 km" in text and "approx." in text
     assert photos == 17 and size < 3_000_000, (photos, size)
     context.close()
