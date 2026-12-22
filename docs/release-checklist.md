@@ -2,7 +2,7 @@
 
 ## Fresh-agent acceptance test
 
-Give a new ordinary ChatGPT or Claude conversation the README's exact prompt, with no prior knowledge of the project. Verify that it retrieves the actual starter documents or asks for the ZIP/individual files; it must not claim installation or access to personal accounts. Select a manual, no-connector path and share only fictional notes (e.g. "spring: family breakfasts; September: train trip with friends"). Verify it asks only for the missing year/audience, recommends a tone and structure, preserves uncertain dates, builds an editable draft with placeholder media, and offers a private carry-forward summary. Repeat in agent environments with file tooling and authorized connectors, but only using approved fictional samples or explicitly authorized data.
+Give a new ordinary ChatGPT or Claude conversation the README's exact prompt, with no prior knowledge of the project. Verify that it retrieves the actual starter documents, or carries on with the interview without them and points to the editor for the finished words and photos; it must not claim installation or access to personal accounts. Select a manual, no-connector path and share only fictional notes (e.g. "spring: family breakfasts; September: train trip with friends"). Verify it asks only for the missing year/audience, recommends a tone and structure, preserves uncertain dates, builds an editable draft with placeholder media, and offers a private carry-forward summary. Repeat in agent environments with file tooling and authorized connectors, but only using approved fictional samples or explicitly authorized data.
 
 ## Release candidate validation
 
