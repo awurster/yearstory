@@ -42,6 +42,13 @@ async function answer(request, env) {
     url.pathname = `${ROOT}${key}/${version || "live"}/`;
     return new Response(null, { status: 302, headers: secured({ location: url.pathname + url.search, "cache-control": "no-store" }) });
   }
+  // Languages: /live/?lang=en shows en.html, and the page's own address leads back to the short one.
+  const named = rest.length === 1 && /^(?:index|([a-z]{2}))\.html$/.exec(rest[0]);
+  if (named) {
+    if (named[1]) url.searchParams.set("lang", named[1]);
+    return new Response(null, { status: 302, headers: secured({ location: `${ROOT}${key}/${version}/${url.search}`, "cache-control": "no-store" }) });
+  }
+  const lang = rest.length === 1 && rest[0] === "" && /^[a-z]{2}$/.test(url.searchParams.get("lang") || "") && url.searchParams.get("lang");
   const target = new URL(`/${letter}/${version}/${rest.join("/")}`, url.origin);
   if (target.pathname.endsWith("/")) target.pathname += "index.html";
   if (!target.pathname.startsWith(`/${letter}/${version}/`) || /%2f|%5c|%2e/i.test(target.pathname)) return notFound(method);
@@ -49,7 +56,9 @@ async function answer(request, env) {
   const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") || "");
   const ask = new Headers();
   if (!range && request.headers.has("if-none-match")) ask.set("if-none-match", request.headers.get("if-none-match"));
-  const found = await env.ASSETS.fetch(new Request(target, { method: range ? "GET" : method, headers: ask }));
+  const load = to => env.ASSETS.fetch(new Request(to, { method: range ? "GET" : method, headers: ask }));
+  let found = lang ? await load(new URL(`/${letter}/${version}/${lang}.html`, url.origin)) : null;
+  if (!found || found.status === 404) found = await load(target); // no page in that language
   if (found.status !== 200 && found.status !== 304) return notFound(method);
   const headers = secured({ "cache-control": "private, no-cache", "accept-ranges": "bytes" });
   for (const name of ["content-type", "etag", "content-length"]) if (found.headers.has(name)) headers.set(name, found.headers.get(name));

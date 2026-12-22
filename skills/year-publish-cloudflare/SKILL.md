@@ -33,7 +33,7 @@ python3 tools/build_cloudflare.py SITE --output PRIVATE_FOLDER --domain example.
 
 For the link preview, add `--summary "Stories and photos from our year." --cover cover.jpg`, and `--title` if the page's own title isn't right. Use a JPEG of at most 300 KB, ideally 1200 x 630. If the site has its own `og:` tags, leave these out; the tool only completes the picture's address.
 
-**The card shows before anyone opens the letter**, to everyone in the chat, and the chat app may keep a copy. Leave out news the family should read first, children, and addresses. Get a yes to the photo and text. Apps don't run scripts, so a page that switches language by itself always previews in the language of `index.html`.
+**The card shows before anyone opens the letter**, to everyone in the chat, and the chat app may keep a copy. Leave out news the family should read first, children, and addresses. Get a yes to the photo and text. Apps don't run scripts, so a page that switches language by itself previews in the language of `index.html`. With a second page such as `en.html`, send `…/live?lang=en` for that language and its own preview.
 
 Add `--version TAG` for a version other than `live`. Use the same output folder for every letter on that domain, or the next deploy would remove the earlier ones.
 
@@ -71,7 +71,7 @@ Cloudflare has no mailing list, WhatsApp or Telegram tool. Its [Email Service](h
 python3 tools/share_list.py people.csv --link @PRIVATE_FOLDER/link-family-2026.txt --output messages.html --message message.txt --message es=message-es.txt
 ```
 
-Message files can start with `Subject: ...` and use `{name}` and `{link}`. Never send messages, or upload the spreadsheet anywhere, without a clear yes to the final text and the list.
+Message files can start with `Subject: ...` and use `{name}` and `{link}`. For one language, write `{link}?lang=es`. Never send messages, or upload the spreadsheet anywhere, without a clear yes to the final text and the list.
 
 ## Later
 
