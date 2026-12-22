@@ -7,6 +7,7 @@ import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import pypdfium2
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1] / "examples/mobile-editor"
@@ -143,7 +144,6 @@ COLORS = """() => [...document.querySelectorAll("#story, #story *")].map(e => {
 def appearance_and_print(browser, base, errors):
     """The theme follows the device until someone chooses one, and paper always gets the light colors."""
     context = browser.new_context(color_scheme="dark", viewport={"width": 1000, "height": 800})
-    context.add_init_script("window.printed = 0; window.print = () => { window.printed++; };")
     page = context.new_page()
     page.on("pageerror", lambda e: errors.append(str(e)))
     body, theme = page.locator("body"), page.locator("#appearance")
@@ -168,19 +168,16 @@ def appearance_and_print(browser, base, errors):
         page.reload()
         expect(theme).to_have_value(value)
 
-    # The sample is fictional, so it prints straight away. A draft asks first.
-    messages = []
+    # Print opens the PDF dialog. Only a draft carries the privacy warning.
     page.locator("#print").click()
-    assert page.evaluate("printed") == 1
+    expect(page.locator("#pdf-dialog")).to_contain_text("fictional")
+    expect(page.locator("#pdf-status")).to_contain_text("Ready")
+    page.locator("#pdf-close").click()
     page.goto(base + "editor/")
     expect(page.locator(".module")).to_have_count(4)
-    page.once("dialog", lambda d: (messages.append(d.message), d.dismiss()))
     page.locator("#print").click()
-    assert page.evaluate("printed") == 0
-    page.once("dialog", lambda d: (messages.append(d.message), d.accept()))
-    page.locator("#print").click()
-    assert page.evaluate("printed") == 1
-    assert len(messages) == 2 and "private" in messages[0], messages
+    expect(page.locator("#pdf-dialog")).to_contain_text("private")
+    page.locator("#pdf-close").click()
     expect(page.locator("h1 [contenteditable], h1[contenteditable]").first).to_be_visible()
 
     page.locator("#settings").click()
@@ -201,6 +198,69 @@ def appearance_and_print(browser, base, errors):
     page.emulate_media(media="print")
     expect(page.locator("h1 span").first).to_have_css("color", "rgb(17, 17, 17)")
     expect(page.locator('.module[data-tone="dark"]').first).to_have_css("color", "rgb(17, 17, 17)")
+    context.close()
+
+
+def read_pdf(page, paper):
+    """Make a PDF through the dialog, then return its text, photo count, size and page count."""
+    page.locator("#pdf").click()
+    page.locator("#paper").select_option(paper)
+    expect(page.locator("#pdf-status")).to_contain_text("Ready", timeout=30000)
+    assert page.locator("#pdf-open").get_attribute("href").startswith("blob:")
+    with page.expect_download() as downloaded:
+        page.locator("#pdf-download").click()
+    data = Path(downloaded.value.path()).read_bytes()
+    page.locator("#pdf-close").click()
+    document, text, photos = pypdfium2.PdfDocument(data), [], 0
+    for sheet in document:
+        width, height = sheet.get_size()
+        assert (round(width), round(height)) == {"A4": (595, 842), "Letter": (612, 792)}[paper]
+        words = sheet.get_textpage()
+        text.append(words.get_text_range())
+        for i in range(words.count_chars()):
+            if not words.get_text_range(i, 1).strip():
+                continue
+            left, bottom, right, top = words.get_charbox(i)
+            assert 30 <= left and right <= width - 30 and 15 <= bottom and top <= height - 30, (text[-1][i:i + 20], left, bottom)
+        photos += sum(1 for item in sheet.get_objects() if item.type == 3 and item.get_px_size()[0] > 300)
+    return " ".join(" ".join(text).split()), photos, len(data), len(document)
+
+
+def pdf_download(browser, base, errors):
+    """The PDF has every word and photo, inside the margins, at a size that suits a chat app."""
+    context = browser.new_context(accept_downloads=True)
+    page = context.new_page()
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(base + "editor/")
+    expect(page.locator(".module")).to_have_count(4)
+    for code, paper in (("en", "A4"), ("uk", "Letter")):
+        page.locator(f'[data-lang="{code}"]').click()
+        text, photos, size, pages = read_pdf(page, paper)
+        for module in SAMPLE["modules"]:
+            assert " ".join(module["copy"][code]["body"].split())[:40] in text, (code, text)
+        assert (photos, pages) == (4, 2) and size < 1_500_000, (photos, pages, size)
+    page.locator('[data-lang="en"]').click()
+
+    story = json.loads(json.dumps(SAMPLE))
+    story["theme"]["format"] = "photo-journal"
+    story["cover"]["en"]["title"] = "A very long headline about a very long year " * 3
+    story["coverPhotoId"] = "stock-summer"
+    sections = []
+    for i in range(12):
+        module = json.loads(json.dumps(SAMPLE["modules"][i % 4]))
+        module.update(id=f"m{i}", layout=("split", "reverse", "stack", "full")[i % 4], photoIds=[["stock-spring"], [], ["stock-autumn", "stock-winter", "stock-spring"]][i % 3])
+        module["copy"]["en"].update(title=f"Chapter {i}", body=" ".join(f"s{i}w{n}" for n in range(60 * i + 5)) + "\n\nŁukasz 🎉 " + "x" * 200)
+        sections.append(module)
+    sections[1]["statItems"] = [{"label": {"en": "driven"}, "value": 4100, "unit": "km", "method": "m", "certainty": "estimated"}]
+    story["modules"] = sections
+    page.locator("#file").set_input_files({"name": "long.json", "mimeType": "application/json", "buffer": json.dumps(story).encode()})
+    expect(page.locator(".module")).to_have_count(12)
+    text, photos, size, pages = read_pdf(page, "A4")
+    found = text.split()
+    for i in range(12):
+        assert [w for w in found if w.startswith(f"s{i}w")] == [f"s{i}w{n}" for n in range(60 * i + 5)], i
+    assert "4100 km" in text and "approx." in text
+    assert photos == 17 and size < 3_000_000, (photos, size)
     context.close()
 
 
@@ -317,11 +377,12 @@ def run(base):
         expect(page.locator(".stock-photo")).to_have_count(4)
         expect(page.locator(".sn-contents a")).to_have_count(4)
         appearance_and_print(browser, base, errors)
+        pdf_download(browser, base, errors)
         first_time_user(browser, base, errors)
         assert all(r.startswith((base, "blob:"+base)) for r in requests), requests
         assert not errors, errors
         browser.close()
-    print("Browser QA passed: Sandy masthead and navigation, seasonal images, four languages, print, appearance and photo styles, responsive layout, format selection, inline navigation refresh, undo, storage isolation, export, hostile imports, preview, reset, same-origin requests, system theme, print prompt and print colors, and the first-time-user path: starter prompt, phone header, language flags, blank story, numbers, device photos, print and offline newsletter.")
+    print("Browser QA passed: Sandy masthead and navigation, seasonal images, four languages, print, appearance and photo styles, responsive layout, format selection, inline navigation refresh, undo, storage isolation, export, hostile imports, preview, reset, same-origin requests, system theme, print colors, PDF pages, text and photos, and the first-time-user path: starter prompt, phone header, language flags, blank story, numbers, device photos, print and offline newsletter.")
 
 
 if __name__ == "__main__":

@@ -22,6 +22,7 @@
       <button id="settings" aria-controls="panel" aria-expanded="false">Add &amp; arrange</button>
       <button id="view" type="button" aria-expanded="false">View</button>
       <button id="download" type="button">Download newsletter</button>
+      <button id="pdf" type="button">Download PDF</button>
     </div>
     <section id="panel" hidden aria-label="Story controls">
       <div class="controls">
@@ -48,6 +49,13 @@
   <textarea id="start-prompt" readonly rows="8" aria-label="Message to copy"></textarea>
   <p id="start-status" role="status" aria-live="polite"></p>
   <div class="toolbar"><button id="start-copy" class="primary" type="button">Copy the message</button><button id="start-close" type="button">Close</button></div>
+</dialog>
+<dialog id="pdf-dialog" aria-labelledby="pdf-title">
+  <h2 id="pdf-title">Print or share a PDF</h2>
+  <p>Every printer and phone gets the same pages, in the language on screen. It's made on this device. It may contain private names and photos, so check who you're sending it to.</p>
+  <label>Paper <select id="paper"><option value="A4">A4</option><option value="Letter">US Letter</option></select></label>
+  <p id="pdf-status" role="status" aria-live="polite"></p>
+  <div class="toolbar"><button id="pdf-share" class="primary" type="button" hidden>Share</button><a id="pdf-download" class="reader-link" hidden>Download PDF</a><a id="pdf-open" class="reader-link" target="_blank" hidden>Open to print</a><button id="pdf-close" type="button">Close</button></div>
 </dialog>
   <noscript>Enable JavaScript to use this local editor.</noscript>
 </body>
