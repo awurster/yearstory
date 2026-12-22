@@ -14,6 +14,8 @@
 .studio .view-button[aria-pressed=true]{background:#e8e0d2;border-color:#c8c0b3}
 .stock-photo{display:block;width:100%;height:auto;max-height:620px;aspect-ratio:4/3;object-fit:cover;background:var(--tint)}
 .stock-photo+.stock-photo,.stock-photo+.frame,.frame+.stock-photo{margin-top:10px}
+/* Dark mode is for screens. Paper always gets the light colors. */
+@media screen{
 body[data-appearance=dark]{color-scheme:dark;background:#1f201f;color:#ede9e2}
 body[data-appearance=dark] .studio,body[data-appearance=dark] .reader-footer{background:#242522;border-color:#41423f;color:#ede9e2}
 body[data-appearance=dark] .topline small,body[data-appearance=dark] #status,body[data-appearance=dark] .hint{color:#c3c4b8}
@@ -26,6 +28,7 @@ body[data-appearance=dark] #story[data-palette=ink]{--accent:#d1d1d1;--tint:#303
 body[data-appearance=dark] #story[data-palette=pine]{--accent:#acd9af;--tint:#263b2c}
 body[data-appearance=dark] #story[data-palette=wine]{--accent:#f0a9bd;--tint:#3b282e}
 body[data-appearance=dark] .frame{background:#363831;color:#dbd9d0}
+}
 body[data-monochrome=true] #story{filter:grayscale(1)}
 .reader-footer a:not(.reader-link){color:inherit}
 @media(max-width:600px){.display-controls{width:100%;justify-content:flex-end}.topline #status{max-width:48%}}
@@ -66,5 +69,8 @@ body[data-appearance=dark] dialog{background:#242522;border-color:#60625b;color:
 }
 @media print{
   .editor-hint,.photo-actions,.stat button,.add-number,.alt-text,.photo.empty,dialog{display:none!important}
+  #story [contenteditable]{background:none!important}
+  #story .module[data-tone=dark]{background:none!important;color:#111!important}
+  #story[data-lettering^=shadow] .cover h1 span,#story[data-lettering^=shadow] .module h2{color:#111!important;text-shadow:none!important}
   #story .stats{background:none!important;color:#111!important;border-block:1px solid #999}
 }
