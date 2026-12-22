@@ -1,6 +1,6 @@
 # Mobile-first editorial studio contract
 
-This is the design and engineering baseline distilled from the private annual-letter workflow. The included fictional browser example implements a separate static reader and browser-local editor with JSON backup, not hosted auth or server persistence. The reader always renders the provided example rather than the browser-local draft.
+This is the design and engineering baseline distilled from the private annual-letter workflow. The included fictional browser example implements a separate static reader and browser-local editor with JSON backup, device-only photos and an offline newsletter download, not hosted auth or server persistence. The reader always renders the provided example rather than the browser-local draft.
 
 ## Reader design
 
@@ -13,7 +13,7 @@ This is the design and engineering baseline distilled from the private annual-le
 ## Studio interaction
 
 - Default to a full-width editable story rather than a tiny split editing box. Tap or click directly on heading, body, caption, quote, label and sign-off; keyboard users can tab/focus them. Plain-text editing, multiline paragraphs, plain paste. No arbitrary HTML injection. Edit the existing node, don't re-render the document or lose caret/IME during typing. On blur normalize whitespace while preserving intentional paragraph boundaries. Escape cancels the active edit; undo restores previous committed field or structural change.
-- Show a compact optional Modules & layout panel/drawer: select cover/module, add/remove section/text/photo/gallery/quote/stats/closing, move up/down and optionally drag, change image position/stack, paper tone, photo slot, optional HTTPS link, choose theme/lettering, switch languages.
+- Show a compact optional Add & arrange panel/drawer: select cover/module, add/remove section/text/photo/gallery/quote/stats/closing, move up/down and optionally drag, change image position/stack, paper tone, photo slot, optional HTTPS link, choose theme/lettering, switch languages.
 - Keep section navigation synchronized with edits without moving focus. On mobile prefer drawer or bottom sheet; full reader stays usable. Read-only preview hides edit affordances, and links work normally. Include phone and wide modes if useful. No editor chrome in release.
 - Missing photos render a clear captioned placeholder inside draft only, with single-tap replace. Avoid "wrong" stock photos. Gallery/upload supports review of actual files and their alt text.
 - Autosave debounce about 0.7–1.2s, clear Saving / Saved / Failed / Conflict indicator, manual Save, undo and private backup download. Never silently claim a failed save worked. For hosted editor persist to server and reload across devices; for local demo explicitly label local-only.

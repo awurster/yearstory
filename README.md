@@ -9,17 +9,22 @@ A portable starting point for building a personal year-in-review with ChatGPT/Co
 Open ChatGPT or Claude, start a new conversation and **copy/paste this prompt**:
 
 ```text
-Help me create my family year in review using YearStory:
-https://github.com/awurster/yearstory
-Read START_HERE.md and AGENTS.md, then follow skills/year-story/SKILL.md.
-Guide me one step at a time. If you cannot retrieve the repo, ask me
-to attach its ZIP. Keep my draft private; ask before accessing accounts,
-photos or publishing.
+Help me make my family's year in review, as a newspaper-style letter.
+
+Start by asking who it's for and for 5 or 6 memories from the year. Then write a short first draft and ask me about anything unclear. Don't make up details. Check with me before including health news, children or anyone who might mind.
+
+When the words are right, ask me to attach photos here from my phone, a few at a time. Then help me choose how to share it: print, a PDF with a password, or a web link. Tell me plainly what you can and can't make in this chat. If you can't make the newsletter yourself, set out the words section by section so I can paste them into https://eoy-family-update-demo.pages.dev/editor/ and add my photos there.
+
+If you can open https://github.com/awurster/yearstory, read START_HERE.md and AGENTS.md and use its newspaper design. If you can't, carry on without it and don't send me to download anything.
+
+Keep my draft private. Ask before using my accounts or publishing anything.
 ```
 
-That's it. You can start with a short voice note. No terminal, local install, paid hosting or account connections are required. If the assistant cannot open GitHub, use **Code → Download ZIP** and attach it, or attach the relevant files individually. See [Start here](START_HERE.md) for a one-page walkthrough, including the no-connectors path and what each agent environment can do.
+That's it. You don't need to install, download or connect anything, and you can dictate your memories instead of typing. The [live sample](https://eoy-family-update-demo.pages.dev/) has a **Start my own** button that copies the same prompt.
 
-For photos, start with a private **Highlights** album (Apple Photos, Google Photos or an existing folder): select candidates on your phone and share them via a supported private picker/upload/export. The agent proposes the shortlist and placement. If available, an authorized desktop photo connector can assist selection. See the [highlights album guide](docs/photo-album-guide.md).
+- **Photos:** attach them in the chat, or add them in the editor. See [adding photos](docs/photo-album-guide.md).
+- **Sharing:** print it, send a PDF with a password, or put it online. See [share it](docs/share-it.md).
+- **More detail:** see [Start here](START_HERE.md).
 
 ## The pipeline
 
@@ -53,7 +58,13 @@ Run with Python 3 (no package install):
 python3 -m http.server 8000 --bind 127.0.0.1 --directory examples/mobile-editor
 ```
 
-Open http://127.0.0.1:8000/ for the reader, or http://127.0.0.1:8000/editor/ for the editor. This **fictional local demo** defaults to the original Sandy newspaper theme ([design and integration notes](docs/sandy-theme.md)) with on-page editing, module controls, four story languages (English, Spanish, German and Ukrainian), light/dark and color/black-and-white/newsprint views, autosave in browser storage, undo, and JSON import/export. It starts with four seasonal stories and four [bundled CC0 photos](examples/mobile-editor/assets/CREDITS.txt). Unknown or imported image URLs remain placeholders; they are never fetched. It is not a secured or multi-device production editor; do not enter sensitive personal content into it. The browser import performs basic model validation; the CLI validator provides full schema validation when jsonschema is installed.
+Open http://127.0.0.1:8000/ for the reader, or http://127.0.0.1:8000/editor/ for the editor. This **fictional local demo** defaults to the original Sandy newspaper theme ([design and integration notes](docs/sandy-theme.md)) with on-page editing, module controls, four story languages (English, Spanish, German and Ukrainian), light/dark and color/black-and-white/newsprint views, autosave in browser storage, undo, and JSON import/export. It starts with four seasonal stories and four [bundled CC0 photos](examples/mobile-editor/assets/CREDITS.txt). Unknown or imported image URLs remain placeholders; they are never fetched. Photos you add are shrunk, stripped of location data and kept in your browser; they are never uploaded. **Download newsletter** saves one offline HTML file in the language on screen. It is not a secured or multi-device production editor; do not enter sensitive personal content into it. The browser import performs basic model validation; the CLI validator provides full schema validation when jsonschema is installed.
+
+Build the shareable newsletter from a finished story (photos need Pillow):
+
+```sh
+python3 tools/build_reader.py private/story.json --photos private/photos --output private/newsletter.html
+```
 
 Compute travel statistics from a synthetic trip ledger:
 

@@ -1,0 +1,9 @@
+Help me make my family's year in review, as a newspaper-style letter.
+
+Start by asking who it's for and for 5 or 6 memories from the year. Then write a short first draft and ask me about anything unclear. Don't make up details. Check with me before including health news, children or anyone who might mind.
+
+When the words are right, ask me to attach photos here from my phone, a few at a time. Then help me choose how to share it: print, a PDF with a password, or a web link. Tell me plainly what you can and can't make in this chat. If you can't make the newsletter yourself, set out the words section by section so I can paste them into https://eoy-family-update-demo.pages.dev/editor/ and add my photos there.
+
+If you can open https://github.com/awurster/yearstory, read START_HERE.md and AGENTS.md and use its newspaper design. If you can't, carry on without it and don't send me to download anything.
+
+Keep my draft private. Ask before using my accounts or publishing anything.

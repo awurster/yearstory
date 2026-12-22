@@ -23,7 +23,7 @@ Read [docs/workflow.md](docs/workflow.md) for artifact paths and shared schemas.
 
 - Infer the year from the request/current date; ask only when the interval is unclear. Default to the user's local timezone and locale, meteorological seasons when meaningful, a warm first-person story, and private review. Use a calendar year unless they specify otherwise.
 - Ask a single compact question/screen listing available sources, the year and audience. Skip already answered items. No source authorization is inferred from a broad request or an available connector. Current user-supplied content may be used for this task.
-- Default photos to a user-selected highlights album via private picker/upload/export; offer trusted desktop MCP/Photos access only if exposed and explicitly authorized. Follow [the album guide](docs/photo-album-guide.md).
+- Default to photos the user attaches in the chat; a highlights album is optional for large collections; offer trusted desktop MCP/Photos access only if exposed and explicitly authorized. Follow [the photo guide](docs/photo-album-guide.md).
 - Proceed from whatever data is authorized and available. Do not block on missing chat exports, mail, photos, or exact dates; mark gaps for review and present one grouped checklist. Let users dictate corrections naturally.
 - Ask for audience approval before exposing personal content outside private staging; a preview request is not permission for public hosting.
 
