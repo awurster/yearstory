@@ -16,6 +16,8 @@ The travel CLI and example schemas pass automated checks; the browser JavaScript
 
 - Live connector adapters and authorizations for arbitrary GPT/Claude history, Google Calendar/Gmail, Google Photos Picker, iCloud/local Photos or Timeline.
 - Photo clustering/scoring pipeline at scale, bundled HEIC decoding and approved media upload.
+- Apple Live Photo motion in the editor and web exports (the current editor uses stills). Design a bounded, local-first still + clip picker with explicit pairing, clip preview and separate approval; sanitize/transcode supported formats or decline with an actionable fallback. Use same-origin or local assets only, validate types/size/duration, remove location, sound and metadata, honor reduced motion, avoid autoplay, and keep a still for PDF/print. Test real iPhone/Mac and Safari, editor reload, preview, export and isolated browsers before shipping. The separate Sandy prototype uses an edition sidecar; compatibility with the main editor and export paths must be deliberately designed, not assumed.
+- Complete portable project backups with photos/clips, stable media IDs and version-safe restore. Current JSON backups carry words/layout only; HTML is a viewable snapshot, not an editable project backup.
 - Hosted staging database, R2 or equivalent image storage, cross-device collaboration, durable autosave/conflict merge and auth.
 - Actual deployment adapters for ChatGPT Sites, Claude Artifacts, Cloudflare and standalone server.
 - Fully automated publication, data deletion dashboard and native skill-directory installation.
