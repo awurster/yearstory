@@ -4,7 +4,7 @@ import test from "node:test";
 import worker from "../tools/cloudflare/worker.mjs";
 
 const HOST = "https://example.com", KEY = "a".repeat(32), OTHER = "B".repeat(32);
-const FILES = { "/one/live/index.html": "<h1>Private story</h1>", "/one/live/img/a.jpg": "photo", "/one/live/video/a.mp4": "0123456789", "/one/v2/index.html": "second", "/two/live/index.html": "Private other" };
+const FILES = { "/one/live/index.html": "<h1>Private story</h1>", "/one/live/en.html": "In English", "/one/live/img/a.jpg": "photo", "/one/live/video/a.mp4": "0123456789", "/one/v2/index.html": "second", "/two/live/index.html": "Private other" };
 const ASSETS = { async fetch(request) {
   const body = FILES[new URL(request.url).pathname];
   return body ? new Response(body, { headers: { etag: '"1"', "cache-control": "public, max-age=9" } }) : new Response("none", { status: 404 });
@@ -29,7 +29,7 @@ test("nothing opens without the exact key", async () => {
 });
 
 test("a key opens its own letter and versions only", async () => {
-  const page = await get(`/newsletters/${KEY}/live/?lang=en`);
+  const page = await get(`/newsletters/${KEY}/live/?photos=bw`);
   assert.equal(await page.text(), FILES["/one/live/index.html"]);
   assert.equal(page.headers.get("cache-control"), "private, no-cache");
   assert.equal(page.headers.get("referrer-policy"), "no-referrer");
@@ -50,6 +50,20 @@ test("short and http addresses lead to the right place", async () => {
   }
   const plain = await worker.fetch(new Request(`http://example.com/newsletters/${KEY}/live`), env);
   assert.deepEqual([plain.status, plain.headers.get("location")], [308, `${HOST}/newsletters/${KEY}/live`]);
+});
+
+test("one short address per language", async () => {
+  const live = `/newsletters/${KEY}/live/`;
+  for (const [path, body] of [["", FILES["/one/live/index.html"]], ["?lang=en", "In English"], ["?photos=bw&lang=en", "In English"], ["?lang=uk", FILES["/one/live/index.html"]], ["?lang=../../two/live/index", FILES["/one/live/index.html"]]]) {
+    const reply = await get(live + path);
+    assert.deepEqual([reply.status, await reply.text()], [200, body], path);
+  }
+  for (const [path, to] of [["en.html", "?lang=en"], ["en.html?lang=en", "?lang=en"], ["en.html?photos=bw", "?photos=bw&lang=en"], ["index.html", ""], ["index.html?lang=uk", "?lang=uk"]]) {
+    const reply = await get(live + path);
+    assert.deepEqual([reply.status, reply.headers.get("location")], [302, live + to], path);
+  }
+  await missing(`/newsletters/${"c".repeat(32)}/live/en.html`);
+  await missing(`/newsletters/${"c".repeat(32)}/live/?lang=en`);
 });
 
 test("video can be fetched in parts, as Safari needs", async () => {
