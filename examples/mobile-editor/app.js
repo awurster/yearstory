@@ -1,6 +1,6 @@
 import {articleId,masthead,newspaperNavigation,updateContents} from "./themes/sandy/reader.mjs";
 import {photoBlob,deletePhotosExcept,loadPhotos,photoURL,preparePhoto,savePhoto} from "./photos.mjs";
-import {downloadNewsletter} from "./newsletter.mjs";
+import {newsletterPage,zip,SITE_HEADERS} from "./newsletter.mjs";
 // Local-only reference. No credentials, uploads, remote image requests or HTML rendering.
 const $ = id => document.getElementById(id);
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -232,43 +232,69 @@ function blankStory(){
   next.modules=["photo","photo","text","closing"].map((kind,i)=>({id:"mine-"+(i+1),kind,layout:kind==="photo"?(i%2?"reverse":"split"):"stack",tone:i%2?"cream":"paper",copy:{[lang]:copy()},photoIds:[],evidenceIds:[],approved:false}));
   return next;
 }
-// The PDF is made as soon as the dialog opens, so its buttons are plain links and pop-up blockers stay out of the way.
-let pdfRun=0, pdfURL, pdfFile;
-async function makePDF(){
-  const run=++pdfRun, buttons=["pdf-share","pdf-download","pdf-open"];
-  buttons.forEach(id=>$(id).hidden=true);$("pdf-status").textContent="Making your PDF…";
-  try{
+// PDFs are made as soon as the dialog opens, so its buttons are plain links and pop-up blockers stay out of the way.
+let pdfs=new Map();
+function pdfFor(size){
+  if(!pdfs.has(size))pdfs.set(size,(async()=>{
     const {buildPDF}=await import("./pdf.mjs"), sandy=story.theme.format==="sandy";
-    const {file,pages}=await buildPDF({story:clone(story),lang,paper:$("paper").value,gray:view.mono||sandy&&view.newsprint,photo:id=>{
+    const {file,pages}=await buildPDF({story:clone(story),lang,paper:size,gray:view.mono||sandy&&view.newsprint,photo:id=>{
       const source=photoSource(story.media.find(m=>m.id===id));
       return source&&{width:source.width,height:source.height,blob:async()=>photoBlob(id)??(await fetch(source.src)).blob()};
     }});
-    if(run!==pdfRun)return;
-    if(pdfURL)URL.revokeObjectURL(pdfURL);
-    pdfFile=file;pdfURL=URL.createObjectURL(file);
-    $("pdf-download").href=$("pdf-open").href=pdfURL;$("pdf-download").download=file.name;
-    $("pdf-download").hidden=$("pdf-open").hidden=false;$("pdf-share").hidden=!navigator.canShare?.({files:[file]});
-    $("pdf-status").textContent=`Ready: ${pages} ${pages===1?"page":"pages"}, ${Math.max(.1,file.size/1e6).toFixed(1)} MB`;
-  }catch(e){if(run===pdfRun)$("pdf-status").textContent="Couldn't make the PDF: "+e.message;}
+    return {file,url:URL.createObjectURL(file),summary:`Ready: ${pages} ${pages===1?"page":"pages"}, ${Math.max(.1,file.size/1e6).toFixed(1)} MB`};
+  })());
+  return pdfs.get(size);
 }
-function openPDF(){if(!reader)save();$("pdf-dialog").showModal();makePDF();}
+async function showPDF(select,statusId,links){
+  const size=$(select).value, made=pdfs, current=()=>pdfs===made&&$(select).value===size;
+  links.forEach(id=>$(id).hidden=true);$(statusId).textContent="Making your PDF…";
+  try{
+    const pdf=await pdfFor(size);if(!current())return;
+    for(const id of links)if($(id).tagName==="A"){$(id).href=pdf.url;$(id).hidden=false;}else $(id).hidden=!navigator.canShare?.({files:[pdf.file]});
+    if($("pdf-download").href===pdf.url)$("pdf-download").download=pdf.file.name;
+    $(statusId).textContent=pdf.summary;
+  }catch(e){if(current())$(statusId).textContent="Couldn't make the PDF: "+e.message;}
+}
+const showPrint=()=>showPDF("paper","print-status",["print-open"]), showFile=()=>showPDF("pdf-size","pdf-status",["pdf-share","pdf-download"]);
+async function openShare(){
+  if(!reader)save();
+  for(const old of pdfs.values())old.then(p=>URL.revokeObjectURL(p.url),()=>{});
+  pdfs=new Map();$("share-dialog").showModal();
+  await showPrint();showFile();
+}
+function saveFile(blob,name){const url=URL.createObjectURL(blob), a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
+async function webPage(){
+  const was=preview, y=scrollY;let copy;
+  try{preview=true;render();copy=$("story").cloneNode(true);}finally{preview=was;render();scrollTo(0,y);}
+  return newsletterPage(copy,story,lang);
+}
+async function copyText(box,note,done){try{await navigator.clipboard.writeText(box.value);note.textContent=done;}catch{box.focus();box.select();note.textContent="Press copy on your keyboard or phone.";}}
 function wire(){
   $("appearance").onchange=()=>{view.theme=$("appearance").value;saveView();applyView();};
   systemTheme.addEventListener("change",applyView);
   $("monochrome").onclick=()=>{view.mono=!view.mono;view.newsprint=false;saveView();applyView();};
   $("newsprint").onclick=()=>{view.newsprint=!view.newsprint;view.mono=false;saveView();applyView();};
-  $("print").onclick=openPDF;$("pdf-close").onclick=()=>$("pdf-dialog").close();$("pdf-dialog").onclose=()=>{pdfRun++;};
-  $("paper").value=/-(US|CA|MX)$/i.test(navigator.language)&&/^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone)?"Letter":"A4";$("paper").onchange=makePDF;
-  $("pdf-share").onclick=async()=>{try{await navigator.share({files:[pdfFile]});}catch(e){if(e.name!=="AbortError")$("pdf-status").textContent="Sharing didn't work here. Download the PDF and attach it instead.";}};
+  $("print").onclick=openShare;$("share-close").onclick=()=>$("share-dialog").close();
+  $("paper").value=/-(US|CA|MX)$/i.test(navigator.language)&&/^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone)?"Letter":"A4";
+  $("paper").onchange=showPrint;$("pdf-size").onchange=showFile;
+  $("pdf-share").onclick=async()=>{try{await navigator.share({files:[(await pdfFor($("pdf-size").value)).file]});}catch(e){if(e.name!=="AbortError")$("pdf-status").textContent="Sharing didn't work here. Download the PDF and attach it instead.";}};
   $("start").onclick=openStart;$("start-close").onclick=()=>$("start-dialog").close();
   $("start-copy").onclick=async()=>{const box=$("start-prompt");try{await navigator.clipboard.writeText(box.value);$("start-status").textContent="Copied. Now paste it into a new chat.";}catch{box.focus();box.select();$("start-status").textContent="Press copy on your keyboard or phone, then paste it into a new chat.";}};
   if(reader)return;
   $("view").onclick=()=>{const open=document.body.toggleAttribute("data-view-open");$("view").setAttribute("aria-expanded",String(open));};
-  $("pdf").onclick=openPDF;
   $("download").onclick=async()=>{
-    save();status("Preparing your newsletter…");const was=preview, y=scrollY;
-    try{preview=true;render();const copy=$("story").cloneNode(true);preview=was;render();scrollTo(0,y);await downloadNewsletter(copy,story,lang);status("Newsletter downloaded");}
-    catch(e){preview=was;render();status("Download failed: "+e.message);}
+    $("web-status").textContent="Preparing your web page…";
+    try{saveFile(new Blob([await webPage()],{type:"text/html"}),`family-newsletter-${story.year}.html`);$("web-status").textContent="Web page downloaded";}
+    catch(e){$("web-status").textContent="Download failed: "+e.message;}
+  };
+  $("web-host").onchange=()=>{const host=$("web-host").value;for(const e of document.querySelectorAll("[data-host]"))e.hidden=!e.dataset.host.split(" ").includes(host);$("web-status").textContent="";};
+  $("web-copy").onclick=()=>copyText($("web-prompt"),$("web-status"),"Copied. Paste it into a new chat and attach the file.");
+  $("site").onclick=async()=>{
+    $("site-status").textContent="Preparing your site…";
+    try{
+      const page=await webPage();if(new Blob([page]).size>25*1024*1024)throw new Error("it's over Cloudflare's 25 MB limit. Remove a few photos");
+      saveFile(zip({"index.html":page,"_headers":SITE_HEADERS}),`family-newsletter-${story.year}-site.zip`);$("site-status").textContent="Site downloaded";
+    }catch(e){$("site-status").textContent="Download failed: "+e.message;}
   };
   $("blank").onclick=()=>{if(!confirm("Clear the sample and start with an empty story? Undo brings it back until you close this page."))return;const next=blankStory();checkpoint();story=next;stale={};saveStale();selected="";selectLanguage();changed();render();scrollTo(0,0);};
   $("year").onchange=()=>{const y=Number($("year").value);if(Number.isInteger(y)&&y>=1900&&y<=2200)mutate(()=>story.year=y);else{status("Enter a year between 1900 and 2200");$("year").value=story.year;}};

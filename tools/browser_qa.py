@@ -5,6 +5,7 @@ import json
 import os
 import tempfile
 import threading
+import zipfile
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -100,6 +101,10 @@ def first_time_user(browser, base, errors):
         page.locator(".frame .photo-actions button").first.click()
     chooser.value.set_files({"name": "IMG_1.HEIC", "mimeType": "image/heic", "buffer": b"not decodable here"})
     expect(page.locator("#status")).to_contain_text("Photo Kind: JPEG")
+    with page.expect_file_chooser() as chooser:
+        page.locator(".frame .photo-actions button").first.click()
+    chooser.value.set_files({"name": "IMG_1.MOV", "mimeType": "video/quicktime", "buffer": b"motion"})
+    expect(page.locator("#status")).to_contain_text("Live Photo is added as a still")
 
     # Print: readable numbers, no empty slots or editing buttons.
     page.emulate_media(media="print")
@@ -112,6 +117,7 @@ def first_time_user(browser, base, errors):
     # The finished file: only finished content, works offline, asks the network for nothing.
     page.locator("#mode").click()
     expect(page.locator(".frame")).to_have_count(0)
+    page.locator("#print").click()
     with page.expect_download() as downloaded:
         page.locator("#download").click()
     text = Path(downloaded.value.path()).read_text()
@@ -171,14 +177,14 @@ def appearance_and_print(browser, base, errors):
 
     # Print opens the PDF dialog. Only a draft carries the privacy warning.
     page.locator("#print").click()
-    expect(page.locator("#pdf-dialog")).to_contain_text("fictional")
+    expect(page.locator("#share-dialog")).to_contain_text("fictional")
     expect(page.locator("#pdf-status")).to_contain_text("Ready")
-    page.locator("#pdf-close").click()
+    page.locator("#share-close").click()
     page.goto(base + "editor/")
     expect(page.locator(".module")).to_have_count(4)
     page.locator("#print").click()
-    expect(page.locator("#pdf-dialog")).to_contain_text("private")
-    page.locator("#pdf-close").click()
+    expect(page.locator("#share-dialog")).to_contain_text("private")
+    page.locator("#share-close").click()
     expect(page.locator("h1 [contenteditable], h1[contenteditable]").first).to_be_visible()
 
     page.locator("#settings").click()
@@ -204,25 +210,26 @@ def appearance_and_print(browser, base, errors):
 
 def read_pdf(page, paper):
     """Make a PDF through the dialog, then return its text, photo count, size and page count."""
-    page.locator("#pdf").click()
-    page.locator("#paper").select_option(paper)
+    page.locator("#print").click()
+    page.locator("#pdf-size").select_option(paper)
     expect(page.locator("#pdf-status")).to_contain_text("Ready", timeout=30000)
-    assert page.locator("#pdf-open").get_attribute("href").startswith("blob:")
+    assert page.locator("#print-open").get_attribute("href").startswith("blob:")
     with page.expect_download() as downloaded:
         page.locator("#pdf-download").click()
     data = Path(downloaded.value.path()).read_bytes()
-    page.locator("#pdf-close").click()
+    page.locator("#share-close").click()
     document, text, photos = pypdfium2.PdfDocument(data), [], 0
     for sheet in document:
         width, height = sheet.get_size()
-        assert (round(width), round(height)) == {"A4": (595, 842), "Letter": (612, 792)}[paper]
+        assert (round(width), round(height)) == {"A4": (595, 842), "Letter": (612, 792), "Phone": (390, 720)}[paper]
+        edge = 15 if paper == "Phone" else 30
         words = sheet.get_textpage()
         text.append(words.get_text_range())
         for i in range(words.count_chars()):
             if not words.get_text_range(i, 1).strip():
                 continue
             left, bottom, right, top = words.get_charbox(i)
-            assert 30 <= left and right <= width - 30 and 15 <= bottom and top <= height - 30, (text[-1][i:i + 20], left, bottom)
+            assert edge <= left and right <= width - edge and 12 <= bottom and top <= height - edge, (text[-1][i:i + 20], left, bottom)
         photos += sum(1 for item in sheet.get_objects() if item.type == 3 and item.get_px_size()[0] > 300)
     return " ".join(" ".join(text).split()), photos, len(data), len(document), pdf_links(document)
 
@@ -276,13 +283,31 @@ def pdf_download(browser, base, errors):
     story["modules"] = sections
     page.locator("#file").set_input_files({"name": "long.json", "mimeType": "application/json", "buffer": json.dumps(story).encode()})
     expect(page.locator(".module")).to_have_count(12)
-    text, photos, size, pages, links = read_pdf(page, "A4")
-    found = text.split()
-    for i in range(12):
-        assert [w for w in found if w.startswith(f"s{i}w")] == [f"s{i}w{n}" for n in range(60 * i + 5)], i
-    assert links == addresses, links
-    assert "4100 km" in text and "approx." in text
-    assert photos == 17 and size < 3_000_000, (photos, size)
+    for paper, limit in (("A4", 3_000_000), ("Phone", 6_000_000)):
+        text, photos, size, pages, links = read_pdf(page, paper)
+        found = text.split()
+        for i in range(12):
+            assert [w for w in found if w.startswith(f"s{i}w")] == [f"s{i}w{n}" for n in range(60 * i + 5)], (paper, i)
+        assert links == addresses, links
+        assert "4100 km" in text and "approx." in text
+        assert photos == 17 and size < limit, (paper, photos, size)
+
+    # Web page: the steps follow the chosen host. Own site: a ZIP that a static host can unpack.
+    page.locator("#print").click()
+    expect(page.locator("#web-prompt")).to_be_hidden()
+    page.locator("#web-host").select_option("chatgpt")
+    expect(page.locator("#web-prompt")).to_be_visible()
+    expect(page.locator('p[data-host="chatgpt"]')).to_be_visible()
+    expect(page.locator('p[data-host="claude"]')).to_be_hidden()
+    page.locator("#share-dialog summary").click()
+    with page.expect_download() as downloaded:
+        page.locator("#site").click()
+    with zipfile.ZipFile(downloaded.value.path()) as site:
+        assert site.testzip() is None and sorted(site.namelist()) == ["_headers", "index.html"]
+        assert "noindex" in site.read("_headers").decode()
+        html = site.read("index.html").decode().split("</style>")[1]
+        assert "s11w600" in html and "Łukasz 🎉" in html and "contenteditable" not in html and "<script" not in html
+    page.locator("#share-close").click()
     context.close()
 
 
@@ -404,7 +429,7 @@ def run(base):
         assert all(r.startswith((base, "blob:"+base)) for r in requests), requests
         assert not errors, errors
         browser.close()
-    print("Browser QA passed: Sandy masthead and navigation, seasonal images, four languages, print, appearance and photo styles, responsive layout, format selection, inline navigation refresh, undo, storage isolation, export, hostile imports, preview, reset, same-origin requests, system theme, print colors, PDF pages, text and photos, and the first-time-user path: starter prompt, phone header, language flags, blank story, numbers, device photos, print and offline newsletter.")
+    print("Browser QA passed: Sandy masthead and navigation, seasonal images, four languages, print, appearance and photo styles, responsive layout, format selection, inline navigation refresh, undo, storage isolation, export, hostile imports, preview, reset, same-origin requests, system theme, print colors, A4 and phone PDFs, web page and site downloads, and the first-time-user path: starter prompt, phone header, language flags, blank story, numbers, device photos, print and offline newsletter.")
 
 
 if __name__ == "__main__":

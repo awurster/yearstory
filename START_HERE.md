@@ -16,7 +16,7 @@ You don't need to code, install anything, or connect an account to begin. This i
 
 ChatGPT and Claude can be used as conversational assistants. Codex, Claude Code or another coding agent can work with the files directly. The agent's actual tools and account permissions determine what it can retrieve or build; no special subscription or connector is assumed.
 
-**If the assistant can't open the repository:** carry on without it. It can still interview you and write the letter. Paste the finished words into the [editor](https://eoy-family-update-demo.pages.dev/editor/), add your photos there and choose **Download newsletter**. If you're on a computer and want the assistant to use the full kit, you can attach the repository ZIP (**Code → Download ZIP**), but you don't need it.
+**If the assistant can't open the repository:** carry on without it. It can still interview you and write the letter. Paste the finished words into the [editor](https://eoy-family-update-demo.pages.dev/editor/), add your photos there and choose **Print or share**. If you're on a computer and want the assistant to use the full kit, you can attach the repository ZIP (**Code → Download ZIP**), but you don't need it.
 
 ## 2. Answer one short question
 

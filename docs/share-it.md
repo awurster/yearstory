@@ -1,42 +1,50 @@
 # Share it
 
-In the [editor](https://eoy-family-update-demo.pages.dev/editor/), choose **Preview**, then **Download PDF** to print or send your newsletter. **Download newsletter** gives you one HTML file, which is best for a web page. Your assistant may give you the HTML file directly. Check either one before you send it.
+In the [editor](https://eoy-family-update-demo.pages.dev/editor/), choose **Print or share**. On a phone, choose **Preview** first. Check the result before you send it, because anyone who gets a copy can forward it.
 
-| You want | Do this |
-|---|---|
-| Something for older relatives | Print it |
-| A file for WhatsApp, Telegram or email | Send the PDF |
-| Only family can open it | PDF with a password |
-| One link for everyone | Public web page |
+| You want | Choose | Effort |
+|---|---|---|
+| Something for older relatives | Print it | Easy |
+| A file for WhatsApp, Telegram or email | Send a PDF | Easy |
+| A web page, or a link through Claude or ChatGPT | Make a web page | Some steps |
+| Your own web address | Publish your own site | Advanced |
+
+If your assistant gave you an HTML file, open it in a browser to print it. For the last two options, use that file directly.
 
 ## Print it
 
-In the editor, choose **Download PDF**, pick A4 or US Letter, then **Open to print**. The PDF has fixed pages, so they come out the same on every printer. A print shop can use the same file.
+Pick A4 or US Letter, then **Open to print**. The pages are fixed, so they come out the same on every printer. A print shop can use the same file.
 
-If you only have the HTML file, open it in a browser and choose **Print**. Page breaks can differ between browsers, so check the preview.
+## Send a PDF
 
-## Send the PDF
+**Phone** pages suit chats: one column, with larger text. Choose **A4** if people may print it. On a phone, **Share** opens WhatsApp, Telegram and your other apps. If there's no **Share** button, choose **Download PDF** and attach the file.
 
-On a phone, choose **Share** and pick WhatsApp, Telegram or another app. If there's no **Share** button, choose **Download PDF** and attach the file. Anyone who gets it can forward it.
+### Add a password
 
-## PDF with a password
+On a Mac, open the PDF in Preview and choose **File > Export > Permissions**. An assistant that can make files can also do it for you. Use a password you don't use anywhere else, and send it another way, such as by phone.
 
-1. Get the PDF from the editor, or open the HTML file, choose **Print**, then **Save as PDF**.
-2. Add a password. On a Mac, open the PDF in Preview and choose **File > Export > Permissions**. An assistant that can make files can also do it for you.
-3. Use a password you don't use anywhere else.
-4. Send the PDF, and give people the password another way, such as by phone.
+## Make a web page
 
-Anyone with both the file and the password can open it.
+**Download web page** gives you one HTML file that works offline. There are three ways to use it:
 
-## Public web page
+- **Keep the file.** Send it, or put it on any web host. Some phones and chat apps don't open HTML files well, so a PDF is safer for chats.
+- **Claude artifact.** Attach the file to a new chat with the message shown in the editor. Then choose **Share** and who can open it ([Claude's guide](https://support.claude.com/en/articles/9547008-publish-and-share-artifacts)).
+- **ChatGPT Site.** The steps are the same, but you need a paid plan ([ChatGPT's guide](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites)). New Sites start private.
 
-**Anyone who gets the link can read, copy and forward it.** Check with the people you name or show, especially in photos.
+Claude and ChatGPT may rebuild the page instead of using it as it is, so compare it with yours. Attaching the file also gives them the names and photos in it.
 
-1. Rename the file `index.html` and put it in a folder of its own.
-2. Drag the folder onto a static host, such as [Netlify Drop](https://app.netlify.com/drop).
-3. Open the link in a private window to check that other people can see it. On newer Netlify accounts a project can start private, so you may need to choose **Make public** ([Netlify's steps](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/)).
+## Publish your own site
 
-For a page that only invited people can open, see [publishing](publishing.md).
+This is for people who are happy using a hosting dashboard. Cloudflare is the only host with steps here so far.
+
+1. Choose **Download site (ZIP)** and leave it zipped.
+2. In Cloudflare, go to **Workers & Pages** and choose **Create application**. Pick the Pages option to **drag and drop your files** ([Cloudflare's guide](https://developers.cloudflare.com/pages/get-started/direct-upload/)).
+3. Name the project, add the ZIP and choose **Deploy site**.
+4. Open the address in a private window to see what other people see.
+
+**Anyone with the address can read, copy and forward it.** The site asks search engines not to list it, but that doesn't keep anyone out. To let in only people you invite, set up [Cloudflare Access](https://developers.cloudflare.com/pages/platform/known-issues/#enable-access-on-your-pagesdev-domain) before you send the link. Its first setting protects only preview addresses, so follow all the steps and test in a private window.
+
+Check with the people you name or show, especially in photos. For more on access, see [publishing](publishing.md).
 
 ## Making it with someone else
 
