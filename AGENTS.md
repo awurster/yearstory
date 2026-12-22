@@ -26,6 +26,7 @@ Read [docs/workflow.md](docs/workflow.md) for artifact paths and shared schemas.
 - Default to photos the user attaches in the chat; a highlights album is optional for large collections; offer trusted desktop MCP/Photos access only if exposed and explicitly authorized. Follow [the photo guide](docs/photo-album-guide.md).
 - Proceed from whatever data is authorized and available. Do not block on missing chat exports, mail, photos, or exact dates; mark gaps for review and present one grouped checklist. Let users dictate corrections naturally.
 - Ask for audience approval before exposing personal content outside private staging; a preview request is not permission for public hosting.
+- Do not send a draft, photo or export to any third party, including another assistant or host, without approval. Use invented people and data for tests.
 
 ## Facts, sources, privacy
 
