@@ -17,4 +17,11 @@
   <p id="start-status" role="status" aria-live="polite"></p>
   <div class="toolbar"><button id="start-copy" class="primary" type="button">Copy the message</button><button id="start-close" type="button">Close</button></div>
 </dialog>
+<dialog id="pdf-dialog" aria-labelledby="pdf-title">
+  <h2 id="pdf-title">Print or share a PDF</h2>
+  <p>This is the fictional sample. Every printer and phone gets the same pages.</p>
+  <label>Paper <select id="paper"><option value="A4">A4</option><option value="Letter">US Letter</option></select></label>
+  <p id="pdf-status" role="status" aria-live="polite"></p>
+  <div class="toolbar"><button id="pdf-share" class="primary" type="button" hidden>Share</button><a id="pdf-download" class="reader-link" hidden>Download PDF</a><a id="pdf-open" class="reader-link" target="_blank" hidden>Open to print</a><button id="pdf-close" type="button">Close</button></div>
+</dialog>
 <noscript>Enable JavaScript to view this sample.</noscript></body></html>

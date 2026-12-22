@@ -1,5 +1,5 @@
 import {articleId,masthead,newspaperNavigation,updateContents} from "./themes/sandy/reader.mjs";
-import {deletePhotosExcept,loadPhotos,photoURL,preparePhoto,savePhoto} from "./photos.mjs";
+import {photoBlob,deletePhotosExcept,loadPhotos,photoURL,preparePhoto,savePhoto} from "./photos.mjs";
 import {downloadNewsletter} from "./newsletter.mjs";
 // Local-only reference. No credentials, uploads, remote image requests or HTML rendering.
 const $ = id => document.getElementById(id);
@@ -232,16 +232,39 @@ function blankStory(){
   next.modules=["photo","photo","text","closing"].map((kind,i)=>({id:"mine-"+(i+1),kind,layout:kind==="photo"?(i%2?"reverse":"split"):"stack",tone:i%2?"cream":"paper",copy:{[lang]:copy()},photoIds:[],evidenceIds:[],approved:false}));
   return next;
 }
+// The PDF is made as soon as the dialog opens, so its buttons are plain links and pop-up blockers stay out of the way.
+let pdfRun=0, pdfURL, pdfFile;
+async function makePDF(){
+  const run=++pdfRun, buttons=["pdf-share","pdf-download","pdf-open"];
+  buttons.forEach(id=>$(id).hidden=true);$("pdf-status").textContent="Making your PDF…";
+  try{
+    const {buildPDF}=await import("./pdf.mjs"), sandy=story.theme.format==="sandy";
+    const {file,pages}=await buildPDF({story:clone(story),lang,paper:$("paper").value,gray:view.mono||sandy&&view.newsprint,photo:id=>{
+      const source=photoSource(story.media.find(m=>m.id===id));
+      return source&&{width:source.width,height:source.height,blob:async()=>photoBlob(id)??(await fetch(source.src)).blob()};
+    }});
+    if(run!==pdfRun)return;
+    if(pdfURL)URL.revokeObjectURL(pdfURL);
+    pdfFile=file;pdfURL=URL.createObjectURL(file);
+    $("pdf-download").href=$("pdf-open").href=pdfURL;$("pdf-download").download=file.name;
+    $("pdf-download").hidden=$("pdf-open").hidden=false;$("pdf-share").hidden=!navigator.canShare?.({files:[file]});
+    $("pdf-status").textContent=`Ready: ${pages} ${pages===1?"page":"pages"}, ${Math.max(.1,file.size/1e6).toFixed(1)} MB`;
+  }catch(e){if(run===pdfRun)$("pdf-status").textContent="Couldn't make the PDF: "+e.message;}
+}
+function openPDF(){if(!reader)save();$("pdf-dialog").showModal();makePDF();}
 function wire(){
   $("appearance").onchange=()=>{view.theme=$("appearance").value;saveView();applyView();};
   systemTheme.addEventListener("change",applyView);
   $("monochrome").onclick=()=>{view.mono=!view.mono;view.newsprint=false;saveView();applyView();};
   $("newsprint").onclick=()=>{view.newsprint=!view.newsprint;view.mono=false;saveView();applyView();};
-  $("print").onclick=()=>{if(reader||confirm("Print this newsletter? The printout or PDF may contain private names and photos, so check where it's going first."))window.print();};
+  $("print").onclick=openPDF;$("pdf-close").onclick=()=>$("pdf-dialog").close();$("pdf-dialog").onclose=()=>{pdfRun++;};
+  $("paper").value=/-(US|CA|MX)$/i.test(navigator.language)&&/^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone)?"Letter":"A4";$("paper").onchange=makePDF;
+  $("pdf-share").onclick=async()=>{try{await navigator.share({files:[pdfFile]});}catch(e){if(e.name!=="AbortError")$("pdf-status").textContent="Sharing didn't work here. Download the PDF and attach it instead.";}};
   $("start").onclick=openStart;$("start-close").onclick=()=>$("start-dialog").close();
   $("start-copy").onclick=async()=>{const box=$("start-prompt");try{await navigator.clipboard.writeText(box.value);$("start-status").textContent="Copied. Now paste it into a new chat.";}catch{box.focus();box.select();$("start-status").textContent="Press copy on your keyboard or phone, then paste it into a new chat.";}};
   if(reader)return;
   $("view").onclick=()=>{const open=document.body.toggleAttribute("data-view-open");$("view").setAttribute("aria-expanded",String(open));};
+  $("pdf").onclick=openPDF;
   $("download").onclick=async()=>{
     save();status("Preparing your newsletter…");const was=preview, y=scrollY;
     try{preview=true;render();const copy=$("story").cloneNode(true);preview=was;render();scrollTo(0,y);await downloadNewsletter(copy,story,lang);status("Newsletter downloaded");}

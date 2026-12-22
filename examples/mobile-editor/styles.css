@@ -64,9 +64,11 @@ body[data-appearance=dark] dialog{background:#242522;border-color:#60625b;color:
   body[data-mode=editor] .topline{flex-wrap:wrap;margin-bottom:4px}body[data-mode=editor] .toolbar{gap:5px}
   body[data-mode=editor] #view{display:inline-block}
   body[data-mode=editor]:not([data-view-open]) .display-controls{display:none}
-  body[data-mode=editor]:not([data-preview]) #download{display:none}
+  body[data-mode=editor]:not([data-preview]) :is(#download,#pdf){display:none}
   body[data-mode=editor][data-preview] #undo,body[data-mode=editor][data-preview] #view{display:none}
 }
+#paper{margin-left:8px}
+@page{margin:14mm}
 @media print{
   .editor-hint,.photo-actions,.stat button,.add-number,.alt-text,.photo.empty,dialog{display:none!important}
   #story [contenteditable]{background:none!important}

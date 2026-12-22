@@ -17,6 +17,6 @@ jobs:
       - run: python tools/validate_kit.py
       - run: python -m unittest discover -s tests -v
       - run: node --check examples/mobile-editor/app.js
-      - run: python -m pip install 'playwright>=1.50,<2'
+      - run: python -m pip install 'playwright>=1.50,<2' 'pypdfium2>=4,<6'
       - run: python -m playwright install --with-deps chromium
       - run: python tools/browser_qa.py

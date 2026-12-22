@@ -21,7 +21,7 @@ The desired URL is `https://eoy-family-update-demo.pages.dev`; actual availabili
 
 - Visit the assigned Pages URL in a fresh browser, navigate to the editor, change one title, add/move/remove a section, undo and preview. Add a photo. Verify the changes and the photo survive reload in that browser.
 - Visit the public reader in the same and a fresh browser; verify the sample does not change and has no edit controls.
-- Verify language switching, **Save a backup**, **Open a backup**, **Bring back the sample**, **Download newsletter** and touch/keyboard interaction at 320px, 390px, 430px and a desktop viewport.
+- Verify language switching, **Save a backup**, **Open a backup**, **Bring back the sample**, **Download newsletter**, **Download PDF** and touch/keyboard interaction at 320px, 390px, 430px and a desktop viewport.
 - Review network requests and verify no private requests or data are exposed, and that adding a photo sends nothing. A malformed backup must be rejected; no code or remote media should execute.
 - Record actual deployment URL, status and commit, and note that drafts and photos stay on the device, with no server-side storage.
 
