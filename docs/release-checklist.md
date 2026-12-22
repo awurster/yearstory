@@ -6,7 +6,7 @@ Give a new ordinary ChatGPT or Claude conversation the README's exact prompt, wi
 
 ## Release candidate validation
 
-- All 9 skills and markdown relative links discoverable; repository check passes.
+- All 10 skills and markdown relative links discoverable; repository check passes.
 - Four fictional JSON fixtures pass schema validation including a season-only event; explicit selected-file validator passes for evidence and story.
 - Travel calculator: nine unit tests pass; synthetic example reports two visited countries and partial measured/estimated distance coverage, not an asserted whole-year distance.
 - JavaScript syntax check passes; both reader and editor are isolated static routes. Confirm the editor never modifies the public sample, and that page navigation/reload retain only the individual browser's demo changes.

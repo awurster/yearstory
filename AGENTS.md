@@ -16,6 +16,7 @@ Read only the relevant skill in `skills/<name>/SKILL.md`.
 - Choose an editorial format, theme, tone or responsive design → `year-design`.
 - Edit/revise a draft, add a memory, repair persistence, QA → `year-edit-review`.
 - Deploy, export, share, lock, or hand over → `year-publish`.
+- Publish to the user's own domain on Cloudflare with a link, password or sign-in lock, or send the link to a list of people → `year-publish-cloudflare`.
 - A complaint, bug or feature wish about YearStory itself → `year-feedback`. Offer once; never post without a clear yes.
 
 Read [docs/workflow.md](docs/workflow.md) for artifact paths and shared schemas. Read [docs/privacy.md](docs/privacy.md) before source access or publication. Read [docs/integrations.md](docs/integrations.md) for supported source alternatives; consult live official provider documentation when implementing integrations.
