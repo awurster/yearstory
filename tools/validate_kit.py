@@ -64,6 +64,10 @@ def main():
                  "START_HERE.md","examples/mobile-editor/index.html","examples/mobile-editor/editor/index.html","examples/mobile-editor/app.js",
                  "examples/mobile-editor/styles.css","tools/travel_stats.py"]:
         check((ROOT/path).is_file(), f"Missing {path}")
+    prompt = (ROOT / "examples/mobile-editor/start-prompt.txt").read_text().strip()
+    check(prompt in (ROOT / "README.md").read_text(), "README.md: starter prompt differs from start-prompt.txt")
+    quoted = "\n".join(line.removeprefix(">").strip() for line in (ROOT / "START_HERE.md").read_text().splitlines())
+    check(prompt in quoted, "START_HERE.md: starter prompt differs from start-prompt.txt")
     docs = {}
     for p in public_files(".json"):
         try:

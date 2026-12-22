@@ -7,14 +7,15 @@
 - JSON contracts for evidence, story and travel; fictional fixtures.
 - Deterministic travel statistics CLI with tests and explicit measured/estimated/unknown coverage.
 - Dependency-free mobile-oriented reader and local editor reference, separate public sample and browser-local editing routes, plain-text inline editing, bilingual draft, module move/add/remove, layout, undo, read preview and JSON backup.
+- Device-only photos in the editor, an offline newsletter download, and `tools/build_reader.py`, which does the same from story JSON and strips photo metadata.
 - Privacy rules, publication matrix and a release QA checklist.
 
-The travel CLI and example schemas pass automated checks; the browser JavaScript passes a syntax check. Live browser interaction and responsive QA remain to be verified. A clean-session simulated user test passed manual notes-only draft creation and revealed onboarding and approximate-date gaps; the Start Here guide and nullable event date fields address these. Independent ChatGPT/Claude testing from the public URL and actual Cloudflare deployment remain to be completed. Imported photo references are deliberately placeholders, and the demo is single-device, single-editor only.
+The travel CLI and example schemas pass automated checks; the browser JavaScript passes a syntax check. Live browser interaction and responsive QA remain to be verified. A clean-session simulated user test passed manual notes-only draft creation and revealed onboarding and approximate-date gaps; the Start Here guide and nullable event date fields address these. Independent ChatGPT/Claude testing from the public URL and actual Cloudflare deployment remain to be completed. Imported photo addresses are deliberately placeholders, and the demo is single-device, single-editor only.
 
 ## Not implemented yet
 
 - Live connector adapters and authorizations for arbitrary GPT/Claude history, Google Calendar/Gmail, Google Photos Picker, iCloud/local Photos or Timeline.
-- Photo clustering/scoring pipeline at scale, codecs/HEIC conversion, EXIF stripping and approved media upload.
+- Photo clustering/scoring pipeline at scale, bundled HEIC decoding and approved media upload.
 - Hosted staging database, R2 or equivalent image storage, cross-device collaboration, durable autosave/conflict merge and auth.
 - Actual deployment adapters for ChatGPT Sites, Claude Artifacts, Cloudflare and standalone server.
 - Fully automated publication, data deletion dashboard and native skill-directory installation.

@@ -14,8 +14,8 @@ export function masthead(cover,story,lang,edit){
   const w=words[lang]??words.en,c=story.cover[lang];
   const nameplate=create('div','sn-masthead');
   const year=create('div','sn-issue');year.append(create('small','',w.year),create('strong','',String(story.year)));
-  nameplate.append(year);edit(nameplate,'div','masthead',c,'masthead','Masthead');
-  const edition=create('div','sn-issue sn-edition');edit(edition,'div','edition',c,'edition','Edition');nameplate.append(edition);
+  nameplate.append(year);edit(nameplate,'div','masthead',c,'masthead','Newspaper name');
+  const edition=create('div','sn-issue sn-edition');edit(edition,'div','edition',c,'edition','Place and date');nameplate.append(edition);
   cover.append(nameplate);
 }
 export function updateContents(root,story,lang){

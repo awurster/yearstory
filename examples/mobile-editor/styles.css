@@ -31,3 +31,40 @@ body[data-monochrome=true] #story{filter:grayscale(1)}
 @media(max-width:600px){.display-controls{width:100%;justify-content:flex-end}.topline #status{max-width:48%}}
 
 .sn-photo-print+.frame,.frame+.sn-photo-print{margin-top:10px}
+
+/* First-time-user pass: clear main action, photo and number editing, compact phone toolbar. */
+.studio button.primary{background:#30251e;border-color:#30251e;color:#fff8ee;font-weight:600}
+dialog button.primary{background:#30251e;border-color:#30251e;color:#fff8ee}
+body[data-appearance=dark] button.primary{background:#e4ddcc;border-color:#e4ddcc;color:#25251f}
+.quiet-link{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 .6rem;font-size:.88rem}
+.controls label{min-width:0}.controls select,.controls input{width:100%;min-width:0;text-overflow:ellipsis}
+input[type=number]{font:inherit;color:inherit;background:#fdfbf5;border:1px solid #c8c0b3;border-radius:5px;min-height:44px;padding:.45rem .7rem}
+body[data-appearance=dark] input[type=number]{background:#30322e;border-color:#60625b}
+.editor-hint a{color:inherit}.editor-hint{margin:0;padding:10px clamp(14px,4vw,36px)}
+#view{display:none}
+.link-button{background:none;border:0;padding:0;min-height:44px;text-decoration:underline;color:inherit}body[data-appearance=dark] .link-button{background:none}
+.language-buttons [data-stale]::after{content:"";display:inline-block;width:.5em;height:.5em;margin-left:.35em;border-radius:50%;background:#b3541e;vertical-align:middle}
+body[data-appearance=dark] .language-buttons [data-stale]::after{background:#f0a35e}
+[contenteditable][data-stale]{box-shadow:0 0 0 2px #b3541e88}
+.photo-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.frame{align-content:center;gap:4px}
+.alt-text{font:400 .78rem/1.4 system-ui,sans-serif;margin:4px 0}
+.stat button,.add-number{margin-top:6px;color:#302b25}
+body[data-appearance=dark] .stat button,body[data-appearance=dark] .add-number{color:#ede9e2}
+.photo button,.stat button,.hero-copy button,.add-number{font:500 .8rem/1.3 system-ui,sans-serif}
+#story .module,#story.sandy .module{scroll-margin-top:calc(var(--studio-height,0px) + 16px)}
+dialog{max-width:min(36rem,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #c9c1b4;border-radius:8px;background:#fffcf6;color:#302b25;padding:20px}
+dialog::backdrop{background:#0008}dialog h2{margin:0 0 8px;font-size:1.25rem}dialog ol{padding-left:1.3rem}
+dialog textarea{width:100%;font:inherit;font-size:.9rem;color:inherit;background:#f4efe5;border:1px solid #c9c1b4;border-radius:5px;padding:10px}
+body[data-appearance=dark] dialog{background:#242522;border-color:#60625b;color:#ede9e2}body[data-appearance=dark] dialog textarea{background:#30322e;border-color:#60625b}
+@media(max-width:600px){
+  body[data-mode=editor] .topline{flex-wrap:wrap;margin-bottom:4px}body[data-mode=editor] .toolbar{gap:5px}
+  body[data-mode=editor] #view{display:inline-block}
+  body[data-mode=editor]:not([data-view-open]) .display-controls{display:none}
+  body[data-mode=editor]:not([data-preview]) #download{display:none}
+  body[data-mode=editor][data-preview] #undo,body[data-mode=editor][data-preview] #view{display:none}
+}
+@media print{
+  .editor-hint,.photo-actions,.stat button,.add-number,.alt-text,.photo.empty,dialog{display:none!important}
+  #story .stats{background:none!important;color:#111!important;border-block:1px solid #999}
+}

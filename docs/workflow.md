@@ -8,7 +8,7 @@ Use a mobile-first wizard or conversational flow. The opening question should fi
 - Sources to connect: current context / chat export, personal calendar, personal Gmail, photos, optional timeline. Show only capabilities actually available. Checkbox means consent to the described bounded read; use provider authorization if required.
 - Optional: language(s), "let the agent decide" grouping/style, or specific requests. Skip unnecessary questions.
 
-For photos, default to the [highlights album workflow](photo-album-guide.md); offer an authorized desktop connector as a shortcut. No photo selection is required before drafting the story.
+For photos, start with ones [attached in the chat](photo-album-guide.md); offer a highlights album for large collections and an authorized desktop connector as a shortcut. No photo selection is required before drafting the story.
 
 Ask only for unavailable inputs or consequential choices. Provide a starter even with one source. Let the user speak naturally, interrupt, correct a name, add a missing event or remove a sensitive item.
 

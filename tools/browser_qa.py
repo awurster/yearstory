@@ -1,6 +1,8 @@
 """End-to-end test of the fictional demo using an isolated local Chromium."""
+import base64
 import json
 import os
+import tempfile
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -21,6 +23,116 @@ class Handler(SimpleHTTPRequestHandler):
 
     def log_message(self, *args):
         pass
+
+
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAoAAAAICAIAAABPmPnhAAAAEUlEQVR4nGM4oKCABzEMV2kA9TJQASd8LEQAAAAASUVORK5CYII=")
+
+
+def first_time_user(browser, base, errors):
+    """The path from the sample to a finished newsletter, as someone would do it on a phone."""
+    context = browser.new_context(accept_downloads=True, viewport={"width": 375, "height": 812})
+    page = context.new_page()
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("dialog", lambda d: d.accept())
+    page.goto(base)
+    page.locator("#start").click()
+    expect(page.locator("#start-prompt")).to_have_value((ROOT / "start-prompt.txt").read_text().strip())
+    page.locator("#start-close").click()
+    page.goto(base + "editor/")
+    expect(page.locator(".module")).to_have_count(4)
+    header = page.locator(".studio")
+    assert header.bounding_box()["height"] < 120, header.bounding_box()
+    page.locator(".sn-contents a").last.click()
+    title = page.locator(".module h2").last
+    page.wait_for_timeout(300)
+    assert title.bounding_box()["y"] >= header.bounding_box()["height"], "contents link lands behind the header"
+    expect(page.locator(".primary").first).to_have_text("Preview")
+
+    # Language flags: editing one language marks the others until each is checked.
+    page.locator("h1 span").first.fill("Changed headline")
+    page.locator("h1 span").first.blur()
+    page.locator("#view").click()
+    expect(page.locator('[data-lang="es"]')).to_have_attribute("data-stale", "")
+    page.locator('[data-lang="es"]').click()
+    expect(page.locator("h1 span").first).to_have_text(SAMPLE["cover"]["es"]["title"])
+    page.locator("h1 span").first.focus()
+    page.locator("h1 span").first.blur()
+    expect(page.locator('[data-lang="es"]')).not_to_have_attribute("data-stale", "")
+    expect(page.locator('[data-lang="de"]')).to_have_attribute("data-stale", "")
+    page.locator('[data-lang="en"]').click()
+    page.locator("#view").click()
+
+    # A blank story, the year, a new section and numbers.
+    page.locator("#settings").click()
+    page.locator("#blank").click()
+    expect(page.locator(".stock-photo")).to_have_count(0)
+    page.locator("#year").fill("2025")
+    page.locator("#year").blur()
+    expect(page.locator(".sn-issue strong")).to_have_text("2025")
+    page.locator("#kind").select_option("stats")
+    page.locator("#add").click()
+    page.wait_for_timeout(300)
+    added = page.locator('.module[data-kind="stats"]')
+    box = added.bounding_box()
+    assert header.bounding_box()["height"] <= box["y"] < 812, box
+    assert added.locator("h2").evaluate("(e) => e === document.activeElement")
+    added.locator("h2").fill("Our numbers")
+    added.locator(".add-number").click()
+    added.locator(".stat strong span").first.fill("4100")
+    added.locator(".stat strong span").nth(1).fill("km")
+    added.locator(".stat small").first.fill("travelled")
+    added.locator(".stat small").first.blur()
+
+    # A photo from the device: shown, kept after a reload, never uploaded.
+    page.locator("h1 span").first.fill("Our first year")
+    page.locator("h1 span").first.blur()
+    with page.expect_file_chooser() as chooser:
+        page.locator(".module .photo-actions button").first.click()
+    chooser.value.set_files({"name": "me.png", "mimeType": "image/png", "buffer": PNG})
+    expect(page.locator(".stock-photo")).to_have_count(1)
+    expect(page.locator("#status")).to_have_text("Saved on this device")
+    page.reload()
+    expect(page.locator(".stock-photo")).to_have_count(1)
+    assert page.locator(".stock-photo").evaluate("async (i) => { await i.decode(); return i.naturalWidth; }") == 10
+    with page.expect_file_chooser() as chooser:
+        page.locator(".frame .photo-actions button").first.click()
+    chooser.value.set_files({"name": "IMG_1.HEIC", "mimeType": "image/heic", "buffer": b"not decodable here"})
+    expect(page.locator("#status")).to_contain_text("Photo Kind: JPEG")
+
+    # Print: readable numbers, no empty slots or editing buttons.
+    page.emulate_media(media="print")
+    expect(page.locator(".photo.empty").first).to_be_hidden()
+    expect(page.locator(".photo-actions").first).to_be_hidden()
+    expect(page.locator(".stats")).to_have_css("color", "rgb(17, 17, 17)")
+    expect(page.locator(".stock-photo")).to_have_css("filter", "none")
+    page.emulate_media(media="screen")
+
+    # The finished file: only finished content, works offline, asks the network for nothing.
+    page.locator("#mode").click()
+    expect(page.locator(".frame")).to_have_count(0)
+    with page.expect_download() as downloaded:
+        page.locator("#download").click()
+    text = Path(downloaded.value.path()).read_text()
+    body = text.split("</style>")[1]
+    for word in ("<script", "contenteditable", "photo-actions", "blob:", "local:", "Fictional", "Add a photo"):
+        assert word not in body, word
+    offline = browser.new_context(offline=True, viewport={"width": 390, "height": 800})
+    reader = offline.new_page()
+    seen = []
+    reader.on("request", lambda r: seen.append(r.url))
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "newsletter.html"
+        path.write_text(text)
+        reader.goto(path.as_uri())
+        expect(reader.locator("h1")).to_contain_text("Our first year")
+        expect(reader.locator(".stat")).to_contain_text("4100 km")
+        expect(reader.locator(".stock-photo")).to_have_count(1)
+        assert reader.locator(".stock-photo").evaluate("(i) => i.naturalWidth") == 10
+        assert reader.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert reader.evaluate("document.fonts.ready.then(() => [...document.fonts].some(f => f.status === 'loaded'))")
+    assert all(u.startswith(("file:", "data:")) for u in seen), [u[:80] for u in seen]
+    offline.close()
+    context.close()
 
 
 def run(base):
@@ -113,11 +225,11 @@ def run(base):
         bad=json.loads(json.dumps(SAMPLE))
         bad["modules"][0]["link"]="javascript:alert(1)"
         import_json(bad)
-        expect(page.locator("#status")).to_contain_text("Import rejected")
+        expect(page.locator("#status")).to_contain_text("Couldn't open that backup")
         malformed=json.loads(json.dumps(SAMPLE))
         malformed["modules"]=[None]
         import_json(malformed)
-        expect(page.locator("#status")).to_contain_text("Import rejected")
+        expect(page.locator("#status")).to_contain_text("Couldn't open that backup")
         hostile=json.loads(json.dumps(SAMPLE))
         hostile["cover"]["en"]["title"]='<img src=x onerror="alert(1)">'
         hostile["media"][0]["src"]="https://example.invalid/track"
@@ -135,10 +247,11 @@ def run(base):
         expect(title).to_have_text(SAMPLE["cover"]["en"]["title"])
         expect(page.locator(".stock-photo")).to_have_count(4)
         expect(page.locator(".sn-contents a")).to_have_count(4)
-        assert all(r.startswith(base) for r in requests), requests
+        first_time_user(browser, base, errors)
+        assert all(r.startswith((base, "blob:"+base)) for r in requests), requests
         assert not errors, errors
         browser.close()
-    print("Browser QA passed: Sandy masthead and navigation, seasonal images, four languages, print, appearance and photo styles, responsive layout, format selection, inline navigation refresh, undo, storage isolation, export, hostile imports, preview, reset, and same-origin requests.")
+    print("Browser QA passed: Sandy masthead and navigation, seasonal images, four languages, print, appearance and photo styles, responsive layout, format selection, inline navigation refresh, undo, storage isolation, export, hostile imports, preview, reset, same-origin requests, and the first-time-user path: starter prompt, phone header, language flags, blank story, numbers, device photos, print and offline newsletter.")
 
 
 if __name__ == "__main__":

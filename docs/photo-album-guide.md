@@ -1,4 +1,20 @@
-# The highlights album: phone-first photo collection
+# Adding photos
+
+## Start here: attach them in the chat
+
+1. Open the chat on the phone that has your photos.
+2. Tap **+** or the paperclip, then **Photos**.
+3. Pick one or two, and send. Once that works, send about five at a time.
+
+Two or three photos for each memory is plenty. If you use the editor instead, tap **Add a photo** on any story.
+
+**If an iPhone photo won't open,** it's probably a HEIC file. On a Mac, open Photos and choose **File > Export > Export Photos**, then set **Photo Kind** to **JPEG** ([Apple's steps](https://support.apple.com/guide/photos/export-photos-videos-and-slideshows-pht6e157c5f/mac)).
+
+For the assistant: leave out receipts, screenshots and near-duplicates, and say which ones you left out. If a photo's date or place doesn't match the story, ask. Check before using photos of children or of anyone who might mind.
+
+The rest of this page is optional. It helps with a large collection, or when an authorized photo connector is available.
+
+# Optional: the highlights album
 
 The simplest supported workflow starts with a **private album of candidate photos** chosen by the user. It works even when no AI connector is installed. No one needs to sort or name individual files, write captions, or choose the final layout. Album selection authorizes review of the submitted candidates only, not public publication or the rest of the library.
 
