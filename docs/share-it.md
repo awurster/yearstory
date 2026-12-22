@@ -37,11 +37,11 @@ Claude and ChatGPT may rebuild the page instead of using it as it is, so compare
 
 This is for people who are happy using a hosting dashboard. Cloudflare is the only host with steps here so far.
 
-### With a lock
+### Behind a private link
 
-If you use a coding assistant such as Claude Code, ask it to follow the [Cloudflare skill](../skills/year-publish-cloudflare/SKILL.md). It asks for your address and how to lock it: a secret link, a password, or sign-in by email or Google. It can also turn a spreadsheet of people into email and WhatsApp messages for you to send. Your domain needs to be on Cloudflare.
+If you use a coding assistant such as Claude Code, ask it to follow the [Cloudflare skill](../skills/year-publish-cloudflare/SKILL.md). You get an address like `example.com/newsletters/<random key>/live`. Only people with the full link can open it, but they can forward it. The skill can also turn a spreadsheet of people into email, WhatsApp and Telegram messages for you to send. Your domain needs to be on Cloudflare.
 
-### Without a lock
+### At an open address
 
 1. Choose **Download site (ZIP)** and leave it zipped.
 2. In Cloudflare, go to **Workers & Pages** and choose **Create application**. Pick the Pages option to **drag and drop your files** ([Cloudflare's guide](https://developers.cloudflare.com/pages/get-started/direct-upload/)).

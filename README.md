@@ -45,7 +45,7 @@ That's it. You don't need to install, download or connect anything, and you can 
 | [year-design](skills/year-design/SKILL.md) | Choose tone, format, editorial theme and responsive layout |
 | [year-edit-review](skills/year-edit-review/SKILL.md) | Maintain an editable draft, revisions, multilingual copy and QA |
 | [year-publish](skills/year-publish/SKILL.md) | Select platform, access controls, release, and handover |
-| [year-publish-cloudflare](skills/year-publish-cloudflare/SKILL.md) | Advanced: publish on your own domain with a link, password or sign-in lock, and prepare messages |
+| [year-publish-cloudflare](skills/year-publish-cloudflare/SKILL.md) | Advanced: publish on your own domain behind a private link, and prepare messages |
 | [year-feedback](skills/year-feedback/SKILL.md) | Turn a complaint or idea into a GitHub issue, without private details |
 
 ## Try the fictional reader & editor
@@ -82,7 +82,7 @@ python3 tools/validate_kit.py --validate story examples/fictional/story.json
 
 Copy [config/example.json](config/example.json) to a private, ignored config file. The contract is described in [docs/workflow.md](docs/workflow.md), the integration options in [docs/integrations.md](docs/integrations.md), and the access options in [docs/publishing.md](docs/publishing.md). A password or identity allowlist is preferable to a secret link. Open publication is an explicit choice, never the default.
 
-See [docs/editor-contract.md](docs/editor-contract.md) for the staging and inline-editor requirements and [docs/privacy.md](docs/privacy.md) before touching personal data. [docs/roadmap.md](docs/roadmap.md) distinguishes working components from future adapters.
+See [docs/editor-contract.md](docs/editor-contract.md) for the staging and inline-editor requirements and [docs/privacy.md](docs/privacy.md) before touching personal data. [docs/roadmap.md](docs/roadmap.md) is the features list: what works, what doesn't yet, and ideas saved for later.
 
 ## Feedback and contributions
 

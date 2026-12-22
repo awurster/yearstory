@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
-"""Package an approved static site for Cloudflare, with a lock in front of every file.
+"""Package an approved static site for a private link on Cloudflare.
 
-Makes a private folder ready for `wrangler deploy`. It uploads nothing itself.
+The result is https://DOMAIN/newsletters/<random key>/<version>. Makes or updates a private
+folder ready for `wrangler deploy`; one folder holds every letter for a domain. Uploads nothing.
 """
 import argparse
-import base64
 import hashlib
-import hmac
 import json
 import os
 import re
 import secrets
 import shutil
-import sys
+import string
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -20,9 +19,8 @@ ALLOWED = set(".html .css .js .mjs .woff .woff2 .ttf .otf .txt .jpg .jpeg .png .
 IGNORED = {"_headers", "_redirects", ".DS_Store", ".assetsignore"}
 MAX_FILE = 25 * 1024 * 1024
 MAX_FILES = 20000
-LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"  # no i, l, o, 0 or 1
+KEY_LETTERS = string.ascii_letters + string.digits
 MARKER = ".yearstory-cloudflare"
-MODES = ("link", "password", "access", "public")
 
 
 def fail(message):
@@ -57,16 +55,9 @@ def site_files(site):
             elif has_location(path):
                 problems.append(f"{name}: may contain the place it was taken")
             files.append(name)
-    if len(files) > MAX_FILES:
-        problems.append(f"{len(files)} files: more than Cloudflare's free limit of {MAX_FILES}")
     if problems:
         fail("Nothing was made. Fix or remove these first:\n- " + "\n- ".join(problems))
     return files
-
-
-def keyed_hash(key, mode, value):
-    digest = hmac.new(key.encode(), f"{mode}:{value}".encode(), hashlib.sha256).digest()
-    return base64.urlsafe_b64encode(digest).decode().rstrip("=")
 
 
 def private_write(path, text):
@@ -75,95 +66,73 @@ def private_write(path, text):
         handle.write(text)
 
 
-def package(site, output, name, domain, mode, team="", audience="", rotate=False):
+def package(site, output, domain, letter, version="live", rotate=False):
+    """Add or replace one version of one letter. Returns the number of files and the link file."""
     site, output = Path(site).expanduser().resolve(), Path(output).expanduser().resolve()
-    if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,52}[a-z0-9])?", name):
-        fail("--name can use only small letters, numbers and dashes.")
     if not re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}", domain):
-        fail("--domain must be a full address such as letter.example.com, without https://.")
-    if mode not in MODES:
-        fail("--access must be one of: " + ", ".join(MODES))
-    if mode == "access" and (team or audience):
-        if not re.fullmatch(r"[a-z0-9-]+\.cloudflareaccess\.com", team) or not re.fullmatch(r"[0-9a-f]{64}", audience):
-            fail("--team looks like example.cloudflareaccess.com and --audience is the 64-character AUD tag. Give both.")
+        fail("--domain must be a plain address such as example.com, without https://.")
+    if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?", letter):
+        fail("--letter can use only small letters, numbers and dashes.")
+    if not re.fullmatch(r"[a-z0-9](?:[a-z0-9.-]{0,28}[a-z0-9])?", version):
+        fail("--version can use only small letters, numbers, dots and dashes.")
     if output == site or output in site.parents or site in output.parents:
         fail("Choose an output folder outside the site folder.")
     if any((folder / ".git").exists() for folder in (output, *output.parents)):
         fail("The output holds private content and keys, so it can't be inside a Git repository.")
     if output.exists() and any(output.iterdir()) and not (output / MARKER).is_file():
         fail(f"{output} already has other files in it. Choose a new folder.")
-    old = {}
-    if (output / MARKER).is_file():
-        old = json.loads((output / MARKER).read_text())
-        if (old["name"], old["domain"]) != (name, domain):
-            fail(f"That folder belongs to {old['domain']} ({old['name']}). Choose a new folder.")
+    state = json.loads((output / MARKER).read_text()) if (output / MARKER).is_file() else {"domain": domain, "keys": {}}
+    if state["domain"] != domain:
+        fail(f"That folder belongs to {state['domain']}. Choose a new folder.")
     files = site_files(site)
 
     output.mkdir(parents=True, exist_ok=True)
     output.chmod(0o700)
-    # Remove old photos and pages too, or something you took out would stay online.
-    shutil.rmtree(output / "public", ignore_errors=True)
+    # Clear this version first, or something you took out of the letter would stay online.
+    public = output / "public"
+    shutil.rmtree(public / letter / version, ignore_errors=True)
     for file in files:
-        target = output / "public" / file
+        target = public / letter / version / file
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(site / file, target)
+    total = sum(p.is_file() for p in public.rglob("*"))
+    if total > MAX_FILES:
+        fail(f"{total} files in all: more than Cloudflare's free limit of {MAX_FILES}. Remove an old version from {public}.")
     shutil.copyfile(HERE / "cloudflare/worker.mjs", output / "worker.mjs")
 
-    variables = {"MODE": mode}
-    if mode == "access":
-        variables.update(ACCESS_TEAM=team, ACCESS_AUD=audience)
-    config = {
-        "name": name, "main": "worker.mjs", "compatibility_date": "2026-12-01",
+    keys = state["keys"]
+    if rotate or letter not in keys:
+        keys[letter] = "".join(secrets.choice(KEY_LETTERS) for _ in range(32))
+    letters = {hashlib.sha256(key.encode()).hexdigest(): name for name, key in keys.items()}
+    private_write(output / MARKER, json.dumps(state))
+    private_write(output / "secrets.json", json.dumps({"LETTERS": json.dumps(letters)}))
+    share = output / f"link-{letter}.txt"
+    versions = sorted((p.name for p in (public / letter).iterdir()), key=lambda name: (name != "live", name))
+    private_write(share, "".join(f"https://{domain}/newsletters/{keys[letter]}/{name}\n" for name in versions))
+    (output / "wrangler.jsonc").write_text(json.dumps({
+        "name": "newsletters", "main": "worker.mjs", "compatibility_date": "2026-12-01",
         "assets": {"directory": "./public", "binding": "ASSETS", "run_worker_first": True,
                    "html_handling": "none", "not_found_handling": "none"},
-        "routes": [{"pattern": domain, "custom_domain": True}],
+        "routes": [{"pattern": f"{domain}/newsletters/*", "zone_name": domain}],
         "workers_dev": False, "preview_urls": False, "send_metrics": False,
-        "observability": {"enabled": False}, "vars": variables,
-    }
-    share, keys = output / "share.txt", output / "secrets.json"
-    if mode in ("link", "password"):
-        config["secrets"] = {"required": ["GATE_KEY", "GATE_HASH"]}
-        config["ratelimits"] = [{"name": "TRIES", "namespace_id": str(int(hashlib.sha256(name.encode()).hexdigest()[:7], 16) + 1),
-                                 "simple": {"limit": 10, "period": 60}}]
-        if rotate or old.get("mode") != mode or not (keys.is_file() and share.is_file()):
-            key = secrets.token_urlsafe(32)
-            if mode == "link":
-                value = secrets.token_urlsafe(24)
-                words = f"https://{domain}/open/{value}\n"
-            else:
-                value = "".join(secrets.choice(LETTERS) for _ in range(12))
-                words = f"https://{domain}/\nPassword: {'-'.join(re.findall('....', value))}\n"
-            private_write(keys, json.dumps({"GATE_KEY": key, "GATE_HASH": keyed_hash(key, mode, value)}))
-            private_write(share, words)
-    else:
-        keys.unlink(missing_ok=True)
-        private_write(share, f"https://{domain}/\n")
-    (output / "wrangler.jsonc").write_text(json.dumps(config, indent=2) + "\n")
-    (output / MARKER).write_text(json.dumps({"name": name, "domain": domain, "mode": mode}))
-    return len(files)
+        "observability": {"enabled": False}, "secrets": {"required": ["LETTERS"]},
+    }, indent=2) + "\n")
+    return len(files), share
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", help="Folder with the approved site (it must contain index.html)")
-    parser.add_argument("--output", required=True, help="Private folder to make, outside any Git repository")
-    parser.add_argument("--name", required=True, help="Name for the Cloudflare Worker, such as letter-2026")
-    parser.add_argument("--domain", required=True, help="Address, such as letter.example.com")
-    parser.add_argument("--access", required=True, choices=MODES)
-    parser.add_argument("--team", default="", help="Access only: your-team.cloudflareaccess.com")
-    parser.add_argument("--audience", default="", help="Access only: the application's AUD tag")
-    parser.add_argument("--rotate", action="store_true", help="Make a new link or password; the old one stops working after you deploy")
+    parser.add_argument("--output", required=True, help="Private folder to make or update, outside any Git repository")
+    parser.add_argument("--domain", required=True, help="Domain on Cloudflare, such as example.com")
+    parser.add_argument("--letter", required=True, help="Private name for this letter, such as family-2026. Readers don't see it")
+    parser.add_argument("--version", default="live", help="Last part of the address (default: live)")
+    parser.add_argument("--rotate", action="store_true", help="Make a new link; the old one stops working after you deploy")
     args = parser.parse_args()
-    count = package(args.site, args.output, args.name, args.domain, args.access, args.team, args.audience, args.rotate)
-    output = Path(args.output).expanduser().resolve()
-    print(f"Packaged {count} files in {output}. Nothing is online yet.")
-    if args.access in ("link", "password"):
-        print(f"The {args.access} is in {output / 'share.txt'}. Keep that file and secrets.json private.")
-    elif args.access == "public":
-        print("WARNING: no lock. Anyone will be able to read it.")
-    elif not args.audience:
-        print("The site will stay locked for everyone until you add --team and --audience.")
+    count, share = package(args.site, args.output, args.domain, args.letter, args.version, args.rotate)
+    print(f"Packaged {count} files. Nothing is online yet.")
+    print(f"The link is in {share}. Keep that whole folder private.")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
