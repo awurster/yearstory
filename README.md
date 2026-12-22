@@ -18,15 +18,12 @@ When the words are right, ask me to attach photos here from my phone, a few at a
 If you can open https://github.com/awurster/yearstory, read START_HERE.md and AGENTS.md and use its newspaper design. If you can't, carry on without it and don't send me to download anything.
 
 Keep my draft private. Ask before using my accounts or publishing anything.
-
-If something doesn't work, or I wish it did more, offer to draft feedback I can post at https://github.com/awurster/yearstory/issues. Leave out my private details and show me first.
 ```
 
 That's it. You don't need to install, download or connect anything, and you can dictate your memories instead of typing. The [live sample](https://eoy-family-update-demo.pages.dev/) has a **Start my own** button that copies the same prompt.
 
 - **Photos:** attach them in the chat, or add them in the editor. See [adding photos](docs/photo-album-guide.md).
 - **Sharing:** print it, send a PDF with a password, or put it online. See [share it](docs/share-it.md).
-- **Feedback:** [tell us what's broken or missing](https://github.com/awurster/yearstory/issues/new/choose). Pull requests are welcome, see [contributing](CONTRIBUTING.md).
 - **More detail:** see [Start here](START_HERE.md).
 
 ## The pipeline
@@ -85,6 +82,16 @@ python3 tools/validate_kit.py --validate story examples/fictional/story.json
 Copy [config/example.json](config/example.json) to a private, ignored config file. The contract is described in [docs/workflow.md](docs/workflow.md), the integration options in [docs/integrations.md](docs/integrations.md), and the access options in [docs/publishing.md](docs/publishing.md). A password or identity allowlist is preferable to a secret link. Open publication is an explicit choice, never the default.
 
 See [docs/editor-contract.md](docs/editor-contract.md) for the staging and inline-editor requirements and [docs/privacy.md](docs/privacy.md) before touching personal data. [docs/roadmap.md](docs/roadmap.md) distinguishes working components from future adapters.
+
+## Feedback and contributions
+
+Something broken, confusing or missing? Choose **Send feedback** in the [editor](https://eoy-family-update-demo.pages.dev/editor/), or [open an issue](https://github.com/awurster/yearstory/issues/new/choose). You can also ask your assistant to draft the issue for you:
+
+> Draft feedback about YearStory that I can post at https://github.com/awurster/yearstory/issues. Leave out my private details and show me first.
+
+Issues are public, so leave out real names, stories and photos. [Report security problems privately](SECURITY.md).
+
+Pull requests are welcome. See [contributing](CONTRIBUTING.md) for how to start and which checks to run.
 
 ## Repository reuse
 
