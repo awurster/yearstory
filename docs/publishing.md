@@ -10,7 +10,7 @@ Default: owner-only staging. Build the public/recipient release separately from 
 | Standalone server | Cross-device editor plus reader (Node/Python/container) | Durable database and separate approved snapshots | HTTPS, auth/roles, CSRF, trusted proxy, request limits, backups; private media access; disable unsafe default public binding |
 | Cloudflare | Worker/Pages read-only release, Worker+D1/R2 editor | D1 for structured revision state, private R2 for approved media bytes if needed | Cloudflare Access or equivalent server auth, protect entire origin/asset/API, do not expose bypass routes; validate [Access setup](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) |
 
-For Cloudflare, [year-publish-cloudflare](../skills/year-publish-cloudflare/SKILL.md) packages a read-only site with a link, password or Cloudflare Access lock on every file.
+For Cloudflare, [year-publish-cloudflare](../skills/year-publish-cloudflare/SKILL.md) packages a read-only site behind an unguessable link that every file needs. Password and sign-in locks are on the [roadmap](roadmap.md#publishing-ideas).
 
 ## Access modes
 
@@ -18,7 +18,7 @@ For Cloudflare, [year-publish-cloudflare](../skills/year-publish-cloudflare/SKIL
 |---|---|---|
 | Owner-only / invite allowlist | Authenticated identities | Recommended for staging. Server verifies identity and per-resource authorization for every route, not just frontend. |
 | Unguessable URL | Bearer capability, anyone holding link can read | Explicit lower-assurance choice; use >=128 bits cryptographic randomness, revocable and expiring token where practical, no referrer leaks, no indexing/analytics; enforce token on protected content and media. Avoid exposing token in source/logs. |
-| Password | Shared knowledge, not individual identity | Server-side password hash (Argon2id/scrypt or supported framework; a keyed hash is enough only for a long random password the tool generates), TLS, rate-limit and lockout/backoff, secure HTTP-only cookie, expiry, CSRF. Do not compare plaintext in client JS or store credentials in repo. |
+| Password | Shared knowledge, not individual identity | Server-side password hash (Argon2id/scrypt or supported framework), TLS, rate-limit and lockout/backoff, secure HTTP-only cookie, expiry, CSRF. Do not compare plaintext in client JS or store credentials in repo. |
 | Google sign-in | Verified Google identity, optional email/domain allowlist | Use established OIDC library/provider: validate issuer/audience/expiry/signature, state, nonce and PKCE; exact identity allowlist, secure cookies. Authentication alone is not authorization. |
 | None / public | No access barrier | Treat all approved copy and assets as public; require explicit audience approval and warn that copying/indexing is possible. No private editor or original media. |
 

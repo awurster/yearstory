@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Turn a recipient spreadsheet (CSV) into a private page of ready-to-send messages.
 
-Each person gets an email button, a WhatsApp button, or both. It sends nothing: you check
-and send each message yourself. CSV columns: name, email, phone, language (all but name optional).
+Each person gets a button for each way you can reach them: email, WhatsApp or Telegram. It sends
+nothing: you check and send each message yourself. CSV columns: name, email, phone, telegram,
+language (all but name optional). "telegram" is a username, or "yes" to use the phone number.
 """
 import argparse
 import csv
@@ -36,14 +37,22 @@ def read_people(raw):
         if phone and not re.fullmatch(r"\+[1-9]\d{6,14}", phone):
             problems.append(f"Row {number}: the phone number needs its country code, such as +34")
             phone = ""
-        if not email and not phone:
+        telegram = row.get("telegram", "").lstrip("@")
+        if telegram.lower() in {"yes", "y", "x", "true"}:
+            telegram = phone
+        elif telegram.lower() in {"no", "n", "false"}:
+            telegram = ""
+        if telegram and telegram != phone and not re.fullmatch(r"[A-Za-z]\w{3,31}", telegram, re.A):
+            problems.append(f"Row {number}: check the Telegram username")
+            telegram = ""
+        if not email and not phone and not telegram:
             problems.append(f"Row {number}: no way to reach this person")
             continue
-        if (email.lower(), phone) in seen:
+        if (email.lower(), phone, telegram.lower()) in seen:
             problems.append(f"Row {number}: same contact details as an earlier row, so it was skipped")
             continue
-        seen.add((email.lower(), phone))
-        people.append({"name": name, "email": email, "phone": phone, "language": row.get("language", "").lower()})
+        seen.add((email.lower(), phone, telegram.lower()))
+        people.append({"name": name, "email": email, "phone": phone, "telegram": telegram, "language": row.get("language", "").lower()})
     return people, problems
 
 
@@ -65,6 +74,9 @@ def build(people, link, messages):
         if person["phone"]:
             chat = f"https://wa.me/{person['phone'][1:]}?text={quote(body)}"
             buttons += f'<a href="{html.escape(chat)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>'
+        if person["telegram"]:
+            chat = f"https://t.me/{person['telegram']}?text={quote(body)}"
+            buttons += f'<a href="{html.escape(chat)}" target="_blank" rel="noopener noreferrer">Telegram</a>'
         cards.append(f'<li><label><input type="checkbox"> {html.escape(person["name"])}</label><span>{buttons}</span><details><summary>Message</summary><pre>{html.escape(body)}</pre></details></li>')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><meta name="referrer" content="no-referrer"><title>Messages to send</title>
@@ -103,7 +115,7 @@ def main():
     except UnicodeDecodeError:
         raise SystemExit("Save the spreadsheet as CSV UTF-8 and try again.")
     if not people:
-        raise SystemExit("No one to write to. The first row needs the headings name, email, phone.")
+        raise SystemExit("No one to write to. The first row needs the headings name, email, phone, telegram, language.")
     output.touch(mode=0o600)
     output.write_text(build(people, link, messages), encoding="utf-8")
     print(f"Made messages for {len(people)} people in {output}. Nothing was sent.")

@@ -16,7 +16,7 @@ Read only the relevant skill in `skills/<name>/SKILL.md`.
 - Choose an editorial format, theme, tone or responsive design → `year-design`.
 - Edit/revise a draft, add a memory, repair persistence, QA → `year-edit-review`.
 - Deploy, export, share, lock, or hand over → `year-publish`.
-- Publish to the user's own domain on Cloudflare with a link, password or sign-in lock, or send the link to a list of people → `year-publish-cloudflare`.
+- Publish to the user's own domain on Cloudflare behind an unguessable link, or prepare messages that send the link to a list of people → `year-publish-cloudflare`.
 - A complaint, bug or feature wish about YearStory itself → `year-feedback`. Offer once; never post without a clear yes.
 
 Read [docs/workflow.md](docs/workflow.md) for artifact paths and shared schemas. Read [docs/privacy.md](docs/privacy.md) before source access or publication. Read [docs/integrations.md](docs/integrations.md) for supported source alternatives; consult live official provider documentation when implementing integrations.
@@ -45,6 +45,10 @@ Read [docs/workflow.md](docs/workflow.md) for artifact paths and shared schemas.
 - Build a clean, distinct editorial experience. Prefer real approved photos; avoid fabricated or stock replacements for personal memories. Use honest placeholders. No cloned proprietary interfaces, icons, artwork or editorial templates.
 - Validate schemas, facts, accessibility, mobile widths, data isolation, persistence, release assets and audience. Run tests; disclose what wasn't tested.
 - Preserve the public edition when editing staging. Confirm the exact target and current access settings before deployment. For future release, snapshot approved content and never silently change audience.
+
+## Features list
+
+Keep [docs/roadmap.md](docs/roadmap.md) up to date: when an idea is put off, add it there, and when one ships, move it.
 
 ## Done
 

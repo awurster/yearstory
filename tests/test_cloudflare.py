@@ -1,3 +1,4 @@
+import hashlib
 import json
 import re
 import shutil
@@ -26,41 +27,53 @@ class CloudflareTests(unittest.TestCase):
         (self.site / "img/a.png").write_bytes(b"x")
         self.out = self.tmp / "out"
 
-    def package(self, mode="link", **more):
-        return build_cloudflare.package(self.site, self.out, "letter", "letter.example.com", mode, **more)
+    def package(self, letter="family", **more):
+        return build_cloudflare.package(self.site, self.out, "example.com", letter, **more)
+
+    def links(self, letter="family"):
+        return (self.out / f"link-{letter}.txt").read_text().splitlines()
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
     def test_worker(self):
         done = subprocess.run(["node", "--test", str(ROOT / "tests/worker_test.mjs")], capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
-    def test_locked_package(self):
-        self.assertEqual(self.package(), 2)
+    def test_package(self):
+        self.assertEqual(self.package()[0], 2)
         config = json.loads((self.out / "wrangler.jsonc").read_text())
         self.assertIs(config["assets"]["run_worker_first"], True)
         self.assertIs(config["workers_dev"], False)
         self.assertIs(config["preview_urls"], False)
-        share = (self.out / "share.txt").read_text().strip()
-        key = share.rsplit("/", 1)[1]
-        self.assertGreaterEqual(len(key), 32)
-        keys = json.loads((self.out / "secrets.json").read_text())
-        self.assertEqual(keys["GATE_HASH"], build_cloudflare.keyed_hash(keys["GATE_KEY"], "link", key))
-        self.assertNotIn(key, json.dumps(keys) + json.dumps(config))
-        for name in ("share.txt", "secrets.json"):
+        self.assertEqual(config["routes"], [{"pattern": "example.com/newsletters/*", "zone_name": "example.com"}])
+        [link] = self.links()
+        self.assertRegex(link, r"^https://example\.com/newsletters/[A-Za-z0-9]{32}/live$")
+        key = link.split("/")[4]
+        saved = (self.out / "secrets.json").read_text()
+        self.assertEqual(json.loads(json.loads(saved)["LETTERS"]), {hashlib.sha256(key.encode()).hexdigest(): "family"})
+        self.assertNotIn(key, saved + json.dumps(config))
+        for name in ("link-family.txt", "secrets.json", build_cloudflare.MARKER):
             self.assertEqual(stat.S_IMODE((self.out / name).stat().st_mode), 0o600)
-        self.assertEqual(sorted(p.name for p in (self.out / "public").iterdir()), ["img", "index.html"])
+        self.assertEqual(sorted(p.name for p in (self.out / "public/family/live").iterdir()), ["img", "index.html"])
 
-    def test_update_keeps_link_and_removes_old_files(self):
+    def test_versions_letters_and_new_links(self):
         self.package()
-        before = (self.out / "share.txt").read_text()
+        before = self.links()
         (self.site / "img/a.png").unlink()
+        self.package(version="2026-12-24")
+        self.assertTrue((self.out / "public/family/live/img/a.png").exists())
+        self.assertEqual([x.rsplit("/", 1)[1] for x in self.links()], ["live", "2026-12-24"])
+        self.package("draft")
+        self.assertEqual(len(json.loads(json.loads((self.out / "secrets.json").read_text())["LETTERS"])), 2)
         self.package()
-        self.assertEqual((self.out / "share.txt").read_text(), before)
-        self.assertFalse((self.out / "public/img/a.png").exists())
+        self.assertEqual(self.links()[0], before[0])
+        self.assertFalse((self.out / "public/family/live/img/a.png").exists())
+        other = self.links("draft")
         self.package(rotate=True)
-        self.assertNotEqual((self.out / "share.txt").read_text(), before)
-        self.package("password")
-        self.assertRegex((self.out / "share.txt").read_text(), r"Password: \w{4}-\w{4}-\w{4}\n")
+        self.assertNotEqual(self.links()[0], before[0])
+        self.assertEqual(self.links("draft"), other)
+        for bad in ("../x", "a/b", "", ".."):
+            with self.assertRaises(SystemExit):
+                self.package(version=bad)
 
     def test_refuses_private_or_unsafe_input(self):
         for name, data in (("notes.json", b"{}"), (".env", b"x"), ("clip.mp4", b"..\xa9xyz.."), ("clip.MOV", b"x")):
@@ -82,20 +95,22 @@ class CloudflareTests(unittest.TestCase):
         self.assertEqual((self.out / "keep.txt").read_text(), "mine")
 
     def test_messages(self):
-        raw = ("\ufeffName;Email;Phone;Language\nÀlex <b>;alex@example.com;+34 600 000 001;es\n{link};;0034600000002;\n"
-               "Bo;bad;600000003;\nÀlex;ALEX@example.com;+34600000001;\n").encode()
+        raw = ("\ufeffName;Email;Phone;Telegram;Language\nÀlex <b>;alex@example.com;+34 600 000 001;yes;es\n{link};;0034600000002;@some_one;\n"
+               "Bo;bad;600000003;a b;\nÀlex;ALEX@example.com;+34600000001;YES;\n").encode()
         people, problems = share_list.read_people(raw)
         self.assertEqual([p["name"] for p in people], ["Àlex <b>", "{link}"])
-        self.assertEqual(len(problems), 4)
-        link = "https://letter.example.com/open/k-_1"
+        self.assertEqual(len(problems), 5)
+        link = "https://example.com/newsletters/k/live"
         page = share_list.build(people, link, {"": share_list.DEFAULT, "es": "Subject: Hola\n\n{name} & más: {link}"})
         self.assertNotIn("<b>", page)
         links = [x.replace("&amp;", "&") for x in re.findall(r'<a href="([^"]+)"', page)]
-        self.assertEqual(len(links), 3)
+        self.assertEqual(len(links), 5)
         mail = parse_qs(urlsplit(links[0]).query)
         self.assertEqual((mail["subject"], mail["body"]), (["Hola"], [f"Àlex <b> & más: {link}"]))
         self.assertTrue(links[1].startswith("https://wa.me/34600000001?text="))
-        self.assertIn("Hi {link},", parse_qs(urlsplit(links[2]).query)["text"][0])
+        self.assertTrue(links[2].startswith("https://t.me/+34600000001?text="))
+        self.assertTrue(links[4].startswith("https://t.me/some_one?text="))
+        self.assertIn("Hi {link},", parse_qs(urlsplit(links[3]).query)["text"][0])
 
 
 if __name__ == "__main__":
