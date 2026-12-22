@@ -11,7 +11,7 @@ SKILLS = ("year-story", "year-context", "year-photos", "year-travel-stats",
 
 def public_files(suffix):
     """Only enumerate the known public starter surface, never private imports."""
-    root_files = [ROOT / x for x in ("README.md", "AGENTS.md", "CLAUDE.md", "START_HERE.md", "CONTRIBUTING.md")]
+    root_files = [ROOT / x for x in ("README.md", "AGENTS.md", "CLAUDE.md", "START_HERE.md", "CONTRIBUTING.md", "SECURITY.md")]
     paths = [p for p in root_files if p.suffix == suffix and p.is_file()]
     for sub in ("docs", "skills", "schemas", "examples/fictional", "examples/mobile-editor"):
         paths.extend(p for p in (ROOT / sub).rglob("*" + suffix)

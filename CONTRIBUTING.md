@@ -8,7 +8,7 @@ Ideas, problem reports and pull requests are all welcome.
 
 [Open an issue](https://github.com/awurster/yearstory/issues/new/choose), or choose **Send feedback** in the [editor](https://eoy-family-update-demo.pages.dev/editor/). If you use an assistant, it can draft the issue for you.
 
-For a security problem, don't post the details. Open an issue that asks for a private way to send them.
+For a security problem, don't open an issue. [Report it privately](https://github.com/awurster/yearstory/security/advisories/new) instead.
 
 ## Send a pull request
 
