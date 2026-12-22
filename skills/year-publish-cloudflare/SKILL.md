@@ -16,7 +16,8 @@ Ask these in one message. Skip what you already know, and offer the default.
 1. **Host.** Cloudflare is the only one supported for now. They need an account with their domain on it.
 2. **Domain.** Which one, such as `example.com`?
 3. **Version.** `live` is the default, and always shows the latest letter. Another tag, such as `2026-12-24`, keeps a fixed copy next to it.
-4. **Sending.** WhatsApp, Telegram, email, or a spreadsheet of people? In which languages?
+4. **Link preview.** Chat apps show a card under the link. Suggest a title, one or two sentences and a cover photo.
+5. **Sending.** WhatsApp, Telegram, email, or a spreadsheet of people? In which languages?
 
 Explain the lock: it works like "anyone with the link" in Google Drive. Anyone it's forwarded to can read the letter, and you can replace the link later. If they need a password or sign-in, say that isn't supported yet ([roadmap](../../docs/roadmap.md#publishing-ideas)) and offer a PDF with a password from [share it](../../docs/share-it.md) instead.
 
@@ -29,6 +30,10 @@ Check that `https://example.com/newsletters/` isn't already used. The Worker is 
 ```sh
 python3 tools/build_cloudflare.py SITE --output PRIVATE_FOLDER --domain example.com --letter family-2026
 ```
+
+For the link preview, add `--summary "Stories and photos from our year." --cover cover.jpg`, and `--title` if the page's own title isn't right. Use a JPEG of at most 300 KB, ideally 1200 x 630. If the site has its own `og:` tags, leave these out; the tool only completes the picture's address.
+
+**The card shows before anyone opens the letter**, to everyone in the chat, and the chat app may keep a copy. Leave out news the family should read first, children, and addresses. Get a yes to the photo and text. Apps don't run scripts, so a page that switches language by itself always previews in the language of `index.html`.
 
 Add `--version TAG` for a version other than `live`. Use the same output folder for every letter on that domain, or the next deploy would remove the earlier ones.
 
@@ -49,6 +54,7 @@ The domain needs a proxied DNS record in Cloudflare. A domain that already shows
 
 - The home page of the domain still works.
 - `/newsletters/`, a wrong key, and a photo with a wrong key all give "not found". Check these with `curl -I`.
+- The preview looks right when the user sends the link to themselves. WhatsApp and Telegram remember old previews; for Telegram, send the link to `@WebpageBot` to refresh it.
 - The real link opens in a private window on a phone, with its photos, video and languages.
 
 Don't call it live until these pass.

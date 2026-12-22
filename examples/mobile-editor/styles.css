@@ -69,6 +69,11 @@ body[data-appearance=dark] dialog{background:#242522;border-color:#60625b;color:
 }
 #feedback-context{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}#feedback-dialog>label{display:block;margin:10px 0 4px}.way{border-top:1px solid #c9c1b4;padding:12px 0}.way h3{margin:0;font-size:1rem}.way h3 small{font-weight:500;opacity:.8}.way p,.way ol{margin:4px 0 8px;font-size:.88rem}.way select{margin-left:6px}.way .toolbar{margin-top:8px}.way .toolbar span{font-size:.82rem}.way summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}.way a:not(.reader-link){color:inherit}
 @page{margin:14mm}
+/* "Margins: None" in a print dialog removes the @page margin, so where possible the margin is part of the page and repeats on every sheet. */
+@supports (box-decoration-break:clone){
+  @page{margin:0}
+  @media print{html,body{background:#fff!important}#story{padding:14mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}}
+}
 @media print{
   .editor-hint,.photo-actions,.stat button,.add-number,.alt-text,.photo.empty,dialog{display:none!important}
   #story .module{break-inside:avoid}

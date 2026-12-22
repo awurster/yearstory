@@ -6,6 +6,7 @@ folder ready for `wrangler deploy`; one folder holds every letter for a domain. 
 """
 import argparse
 import hashlib
+import html
 import json
 import os
 import re
@@ -21,6 +22,8 @@ MAX_FILE = 25 * 1024 * 1024
 MAX_FILES = 20000
 KEY_LETTERS = string.ascii_letters + string.digits
 MARKER = ".yearstory-cloudflare"
+COVER = "link-preview.jpg"
+MAX_COVER = 300 * 1024  # WhatsApp may skip bigger pictures
 
 
 def fail(message):
@@ -60,13 +63,33 @@ def site_files(site):
     return files
 
 
+def preview_tags(page, title, summary):
+    """Title, summary and picture for the card that chat apps show under a link."""
+    if re.search(r'property=["\']og:', page):
+        fail("The page already has link preview tags. Change those instead of using --summary and --cover.")
+    found = re.search(r"<title>(.*?)</title>", page, re.S)
+    if not found:
+        fail("index.html needs a <title> for the link preview.")
+    values = {"type": "article", "title": html.escape(title) if title else found[1].strip(),
+              "description": html.escape(summary), "image": COVER}
+    tags = "".join(f'\n<meta property="og:{name}" content="{value}">' for name, value in values.items())
+    return page[:found.end()] + tags + '\n<meta name="twitter:card" content="summary_large_image">' + page[found.end():]
+
+
+def full_image_address(page, base):
+    """Chat apps ignore relative picture addresses, and only this tool knows the full one."""
+    def fix(tag):
+        return re.sub(r'(content=["\'])(?![a-z]+:|/)', lambda m: m[1] + base, tag[0])
+    return re.sub(r'<meta[^>]*property=["\']og:image["\'][^>]*>', fix, page)
+
+
 def private_write(path, text):
     path.unlink(missing_ok=True)
     with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as handle:
         handle.write(text)
 
 
-def package(site, output, domain, letter, version="live", rotate=False):
+def package(site, output, domain, letter, version="live", rotate=False, title="", summary="", cover=""):
     """Add or replace one version of one letter. Returns the number of files and the link file."""
     site, output = Path(site).expanduser().resolve(), Path(output).expanduser().resolve()
     if not re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}", domain):
@@ -85,6 +108,15 @@ def package(site, output, domain, letter, version="live", rotate=False):
     if state["domain"] != domain:
         fail(f"That folder belongs to {state['domain']}. Choose a new folder.")
     files = site_files(site)
+    if bool(summary) != bool(cover) or (title and not cover):
+        fail("A link preview needs both --summary and --cover.")
+    if cover:
+        cover = Path(cover).expanduser()
+        if not cover.is_file() or cover.read_bytes()[:3] != b"\xff\xd8\xff" or cover.stat().st_size > MAX_COVER:
+            fail("--cover must be a JPEG of at most 300 KB. 1200 x 630 works best.")
+        if has_location(cover):
+            fail("The cover picture may contain the place it was taken.")
+        index = preview_tags((site / "index.html").read_text(encoding="utf-8"), title, summary)
 
     output.mkdir(parents=True, exist_ok=True)
     output.chmod(0o700)
@@ -95,6 +127,9 @@ def package(site, output, domain, letter, version="live", rotate=False):
         target = public / letter / version / file
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(site / file, target)
+    if cover:
+        shutil.copyfile(cover, public / letter / version / COVER)
+        (public / letter / version / "index.html").write_text(index, encoding="utf-8")
     total = sum(p.is_file() for p in public.rglob("*"))
     if total > MAX_FILES:
         fail(f"{total} files in all: more than Cloudflare's free limit of {MAX_FILES}. Remove an old version from {public}.")
@@ -103,6 +138,16 @@ def package(site, output, domain, letter, version="live", rotate=False):
     keys = state["keys"]
     if rotate or letter not in keys:
         keys[letter] = "".join(secrets.choice(KEY_LETTERS) for _ in range(32))
+    base = f"https://{domain}/newsletters/{{}}/{{}}/"
+    for page in public.rglob("*.html"):
+        name, tag, *inside = page.relative_to(public).parts
+        if name == letter:
+            # After a new link, the other versions still carry the old address, so swap that too.
+            text = page.read_text(encoding="utf-8")
+            new = re.sub(re.escape(f"https://{domain}/newsletters/") + r"[A-Za-z0-9]{32}/", f"https://{domain}/newsletters/{keys[letter]}/", text)
+            new = full_image_address(new, base.format(keys[letter], tag) + "".join(f"{folder}/" for folder in inside[:-1]))
+            if new != text:
+                page.write_text(new, encoding="utf-8")
     letters = {hashlib.sha256(key.encode()).hexdigest(): name for name, key in keys.items()}
     private_write(output / MARKER, json.dumps(state))
     private_write(output / "secrets.json", json.dumps({"LETTERS": json.dumps(letters)}))
@@ -127,9 +172,13 @@ def main():
     parser.add_argument("--domain", required=True, help="Domain on Cloudflare, such as example.com")
     parser.add_argument("--letter", required=True, help="Private name for this letter, such as family-2026. Readers don't see it")
     parser.add_argument("--version", default="live", help="Last part of the address (default: live)")
+    parser.add_argument("--summary", default="", help="One or two sentences for the card chat apps show under the link")
+    parser.add_argument("--cover", default="", help="JPEG for that card, at most 300 KB, best at 1200 x 630")
+    parser.add_argument("--title", default="", help="Title for that card (default: the page's own title)")
     parser.add_argument("--rotate", action="store_true", help="Make a new link; the old one stops working after you deploy")
     args = parser.parse_args()
-    count, share = package(args.site, args.output, args.domain, args.letter, args.version, args.rotate)
+    count, share = package(args.site, args.output, args.domain, args.letter, args.version, args.rotate,
+                           args.title, args.summary, args.cover)
     print(f"Packaged {count} files. Nothing is online yet.")
     print(f"The link is in {share}. Keep that whole folder private.")
 

@@ -131,7 +131,7 @@ function figure(copy,owner,photoIds){
   photoIds.forEach((id,index)=>{
     const media=story.media.find(m=>m.id===id), source=photoSource(media);
     if(source){
-      const img=el("img","stock-photo");img.src=source.src;img.alt=media.alt[lang]??media.alt.en??"";if(source.width)img.width=source.width;if(source.height)img.height=source.height;img.loading="lazy";img.decoding="async";const print=el("div","sn-photo-print");print.append(img);f.append(print);shown++;
+      const img=el("img","stock-photo");img.src=source.src;img.alt=media.alt[lang]??media.alt.en??"";if(source.width)img.width=source.width;if(source.height)img.height=source.height;img.decoding="async";const print=el("div","sn-photo-print");print.append(img);f.append(print);shown++;
       if(!preview){
         f.append(photoButtons(owner,index,true));
         if(media.src.startsWith("local:"))edit(f,"div","alt-text",media.alt,lang,"Describe this photo for people who can't see it",1000,owner,(owner?owner.id:"cover")+".alt."+id);

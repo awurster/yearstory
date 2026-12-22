@@ -75,6 +75,32 @@ class CloudflareTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.package(version=bad)
 
+    def test_link_preview(self):
+        cover = self.tmp / "cover.jpg"
+        cover.write_bytes(b"\xff\xd8\xff" + b"x" * 100)
+        (self.site / "index.html").write_text("<head><title>Our &amp; year</title></head>")
+        (self.site / "en.html").write_text('<meta property="og:image" content="img/a.png"><meta property="og:image" content="https://cdn.example.com/a.png">')
+        build_cloudflare.has_location, real = (lambda path: False), build_cloudflare.has_location
+        self.addCleanup(setattr, build_cloudflare, "has_location", real)
+        self.package(summary='Stories & "photos"', cover=cover)
+        self.package(version="v2", summary="Later", cover=cover)
+        pages = self.out / "public/family"
+        base = self.links()[0]
+        page = (pages / "live/index.html").read_text()
+        self.assertIn('og:title" content="Our &amp; year"', page)
+        self.assertIn('og:description" content="Stories &amp; &quot;photos&quot;"', page)
+        self.assertIn(f'og:image" content="{base}/link-preview.jpg"', page)
+        self.assertTrue((pages / "live/link-preview.jpg").is_file())
+        other = (pages / "live/en.html").read_text()
+        self.assertIn(f'content="{base}/img/a.png"', other)
+        self.assertIn('content="https://cdn.example.com/a.png"', other)
+        self.package(version="v2", rotate=True, summary="Later", cover=cover)
+        self.assertIn(f'content="{self.links()[0]}/link-preview.jpg"', (pages / "live/index.html").read_text())
+        self.assertNotIn(base.split("/")[4], "".join(p.read_text() for p in pages.rglob("*.html")))
+        for bad in ({"summary": "x"}, {"cover": cover}, {"summary": "x", "cover": self.site / "img/a.png"}):
+            with self.assertRaises(SystemExit):
+                self.package(**bad)
+
     def test_refuses_private_or_unsafe_input(self):
         for name, data in (("notes.json", b"{}"), (".env", b"x"), ("clip.mp4", b"..\xa9xyz.."), ("clip.MOV", b"x")):
             path = self.site / name

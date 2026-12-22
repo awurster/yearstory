@@ -11,7 +11,7 @@ What works, what doesn't yet, and ideas saved for later. When an idea is put off
 - Dependency-free mobile-oriented reader and local editor reference, separate public sample and browser-local editing routes, plain-text inline editing, bilingual draft, module move/add/remove, layout, undo, read preview and JSON backup.
 - Device-only photos in the editor, an offline newsletter download, and `tools/build_reader.py`, which does the same from story JSON and strips photo metadata.
 - Print-ready pages, A4, Letter and phone PDFs, and website downloads from the editor.
-- Publishing on your own Cloudflare domain behind an unguessable link, with versions, link replacement and messages for a recipient spreadsheet (`year-publish-cloudflare`).
+- Publishing on your own Cloudflare domain behind an unguessable link, with versions, link previews for chat apps, link replacement and messages for a recipient spreadsheet (`year-publish-cloudflare`).
 - Privacy rules, publication matrix and a release QA checklist.
 
 The travel CLI and example schemas pass automated checks; the browser JavaScript passes a syntax check. Live browser interaction and responsive QA remain to be verified. A clean-session simulated user test passed manual notes-only draft creation and revealed onboarding and approximate-date gaps; the Start Here guide and nullable event date fields address these. Independent ChatGPT/Claude testing from the public URL and actual Cloudflare deployment remain to be completed. Imported photo addresses are deliberately placeholders, and the demo is single-device, single-editor only.
@@ -36,6 +36,7 @@ Saved for after version 1 of `year-publish-cloudflare`. The password and sign-in
 | Sign-in with Google or a code by email | Uses Cloudflare Access with a list of email addresses. Its free plan allows 50 people. The token check is in #12; it hasn't been tried with a real account. |
 | A separate link for each person | You could switch off one person's link without changing everyone's. |
 | Links that expire | A link that stops working on a chosen date. A link that works only once is a poor fit: chat apps open links to make previews, which would use it up. |
+| Link previews outside Cloudflare | The editor's web page and ZIP have no preview card yet. The picture needs a full address, which isn't known until the site is published. |
 | An address of its own | Such as `letter.example.com` instead of a path on the main domain. |
 | Sending email for you | Cloudflare's Email Service is in beta, meant for automatic messages, and needs a paid plan. Check its rules first. |
 | Other hosts | Such as Netlify, Vercel or your own server. |
