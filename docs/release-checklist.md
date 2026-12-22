@@ -13,6 +13,7 @@ Give a new ordinary ChatGPT or Claude conversation the README's exact prompt, wi
 - Original staging workflow and personal files never become public assets. Check every file in release, including .gitignore and fixture sources. No secrets, private data, scraped photographs, or personal emails.
 - Need actual browser interaction QA: touch-sized controls, edit/undo, newline/case persistence, language switching, add/move/remove, export/import, preview, reset, two browser profiles, accessibility and responsive widths. A syntax check is not interactive QA.
 - Need independent ordinary ChatGPT and Claude tests starting with the actual public URL after publication. A locally simulated clean-session user is not proof of platform behavior.
+- Theme and print: the system theme follows the device, a chosen theme survives reload, and the editor asks before printing. `tools/browser_qa.py` covers these, but check page breaks in a real print preview.
 
 ## Publish gates
 

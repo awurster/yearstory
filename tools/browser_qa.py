@@ -135,6 +135,75 @@ def first_time_user(browser, base, errors):
     context.close()
 
 
+COLORS = """() => [...document.querySelectorAll("#story, #story *")].map(e => {
+  const s = getComputedStyle(e); return [e.tagName, e.className, s.color, s.backgroundColor, s.textShadow].join(" ");
+})"""
+
+
+def appearance_and_print(browser, base, errors):
+    """The theme follows the device until someone chooses one, and paper always gets the light colors."""
+    context = browser.new_context(color_scheme="dark", viewport={"width": 1000, "height": 800})
+    context.add_init_script("window.printed = 0; window.print = () => { window.printed++; };")
+    page = context.new_page()
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    body, theme = page.locator("body"), page.locator("#appearance")
+    page.goto(base)
+    expect(theme).to_have_value("system")
+    expect(body).to_have_attribute("data-appearance", "dark")
+    page.emulate_media(color_scheme="light")
+    expect(body).to_have_attribute("data-appearance", "light")
+    theme.select_option("dark")
+    page.reload()
+    expect(theme).to_have_value("dark")
+    expect(body).to_have_attribute("data-appearance", "dark")
+    theme.select_option("light")
+    page.emulate_media(color_scheme="dark")
+    expect(body).to_have_attribute("data-appearance", "light")
+    theme.select_option("system")
+    expect(body).to_have_attribute("data-appearance", "dark")
+
+    # Choices saved by the old on/off button carry over; anything unreadable follows the device.
+    for saved, value in (({"dark": True}, "dark"), ({"dark": False}, "light"), ({"theme": "neon"}, "system")):
+        page.evaluate("v => localStorage.setItem('yearstory-view-v1', JSON.stringify(v))", saved)
+        page.reload()
+        expect(theme).to_have_value(value)
+
+    # The sample is fictional, so it prints straight away. A draft asks first.
+    messages = []
+    page.locator("#print").click()
+    assert page.evaluate("printed") == 1
+    page.goto(base + "editor/")
+    expect(page.locator(".module")).to_have_count(4)
+    page.once("dialog", lambda d: (messages.append(d.message), d.dismiss()))
+    page.locator("#print").click()
+    assert page.evaluate("printed") == 0
+    page.once("dialog", lambda d: (messages.append(d.message), d.accept()))
+    page.locator("#print").click()
+    assert page.evaluate("printed") == 1
+    assert len(messages) == 2 and "private" in messages[0], messages
+    expect(page.locator("h1 [contenteditable], h1[contenteditable]").first).to_be_visible()
+
+    page.locator("#settings").click()
+    for style in ("sandy", "editorial-web"):
+        page.locator("#format").select_option(style)
+        for palette in ("warm-paper", "ink", "pine", "wine"):
+            page.locator("#palette").select_option(palette)
+            seen = []
+            for choice in ("light", "dark"):
+                theme.select_option(choice)
+                page.emulate_media(media="print")
+                seen.append(page.evaluate(COLORS))
+                page.emulate_media(media="screen")
+            assert seen[0] == seen[1], (style, palette, [x for x in zip(*seen) if x[0] != x[1]][:3])
+    page.locator("#lettering").select_option("shadow-black")
+    page.locator("#module").select_option(index=1)
+    page.locator("#tone").select_option("dark")
+    page.emulate_media(media="print")
+    expect(page.locator("h1 span").first).to_have_css("color", "rgb(17, 17, 17)")
+    expect(page.locator('.module[data-tone="dark"]').first).to_have_css("color", "rgb(17, 17, 17)")
+    context.close()
+
+
 def run(base):
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
@@ -170,7 +239,7 @@ def run(base):
         expect(page.locator("#story")).to_have_attribute("data-photos","newsprint")
         page.locator("#newsprint").click()
         expect(page.locator("#story")).to_have_attribute("data-photos","color")
-        page.locator("#appearance").click()
+        page.locator("#appearance").select_option("dark")
         page.locator("#monochrome").click()
         expect(page.locator("body")).to_have_attribute("data-appearance", "dark")
         expect(page.locator("#story")).to_have_css("filter", "grayscale(1)")
@@ -247,11 +316,12 @@ def run(base):
         expect(title).to_have_text(SAMPLE["cover"]["en"]["title"])
         expect(page.locator(".stock-photo")).to_have_count(4)
         expect(page.locator(".sn-contents a")).to_have_count(4)
+        appearance_and_print(browser, base, errors)
         first_time_user(browser, base, errors)
         assert all(r.startswith((base, "blob:"+base)) for r in requests), requests
         assert not errors, errors
         browser.close()
-    print("Browser QA passed: Sandy masthead and navigation, seasonal images, four languages, print, appearance and photo styles, responsive layout, format selection, inline navigation refresh, undo, storage isolation, export, hostile imports, preview, reset, same-origin requests, and the first-time-user path: starter prompt, phone header, language flags, blank story, numbers, device photos, print and offline newsletter.")
+    print("Browser QA passed: Sandy masthead and navigation, seasonal images, four languages, print, appearance and photo styles, responsive layout, format selection, inline navigation refresh, undo, storage isolation, export, hostile imports, preview, reset, same-origin requests, system theme, print prompt and print colors, and the first-time-user path: starter prompt, phone header, language flags, blank story, numbers, device photos, print and offline newsletter.")
 
 
 if __name__ == "__main__":

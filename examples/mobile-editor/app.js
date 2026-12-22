@@ -13,12 +13,13 @@ const stock = new Map([
   ["stock-winter", ["assets/winter.webp",960,1200]]
 ]);
 const languages = {en:["EN","English"],es:["ES","Español"],de:["DE","Deutsch"],uk:["UA","Українська"]};
-let view={dark:false,mono:false,newsprint:false,lang:"en"};
-try{const v=JSON.parse(localStorage.getItem(VIEW_KEY));if(v&&typeof v==="object") view={dark:v.dark===true,mono:v.mono===true,newsprint:v.newsprint===true,lang:typeof v.lang==="string"?v.lang:"en"};}catch{}
+const systemTheme=matchMedia("(prefers-color-scheme: dark)"), themes=["system","light","dark"];
+let view={theme:"system",mono:false,newsprint:false,lang:"en"};
+try{const v=JSON.parse(localStorage.getItem(VIEW_KEY));if(v&&typeof v==="object") view={theme:themes.includes(v.theme)?v.theme:typeof v.dark==="boolean"?(v.dark?"dark":"light"):"system",mono:v.mono===true,newsprint:v.newsprint===true,lang:typeof v.lang==="string"?v.lang:"en"};}catch{}
 function saveView(){try{localStorage.setItem(VIEW_KEY,JSON.stringify(view));}catch{}}
 function applyView(){
-  document.body.dataset.appearance=view.dark?"dark":"light";document.body.dataset.monochrome=String(view.mono);
-  $("appearance").setAttribute("aria-pressed",String(view.dark));
+  document.body.dataset.appearance=view.theme==="dark"||view.theme==="system"&&systemTheme.matches?"dark":"light";document.body.dataset.monochrome=String(view.mono);
+  $("appearance").value=view.theme;
   $("newsprint").setAttribute("aria-pressed",String(view.newsprint));
   $("story").dataset.photos=view.newsprint?"newsprint":view.mono?"grayscale":"color";
   $("monochrome").setAttribute("aria-pressed",String(view.mono));
@@ -232,10 +233,11 @@ function blankStory(){
   return next;
 }
 function wire(){
-  $("appearance").onclick=()=>{view.dark=!view.dark;saveView();applyView();};
+  $("appearance").onchange=()=>{view.theme=$("appearance").value;saveView();applyView();};
+  systemTheme.addEventListener("change",applyView);
   $("monochrome").onclick=()=>{view.mono=!view.mono;view.newsprint=false;saveView();applyView();};
   $("newsprint").onclick=()=>{view.newsprint=!view.newsprint;view.mono=false;saveView();applyView();};
-  $("print").onclick=()=>window.print();
+  $("print").onclick=()=>{if(reader||confirm("Print this newsletter? The printout or PDF may contain private names and photos, so check where it's going first."))window.print();};
   $("start").onclick=openStart;$("start-close").onclick=()=>$("start-dialog").close();
   $("start-copy").onclick=async()=>{const box=$("start-prompt");try{await navigator.clipboard.writeText(box.value);$("start-status").textContent="Copied. Now paste it into a new chat.";}catch{box.focus();box.select();$("start-status").textContent="Press copy on your keyboard or phone, then paste it into a new chat.";}};
   if(reader)return;
