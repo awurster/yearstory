@@ -7,7 +7,8 @@ from pathlib import Path
 from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ("year-story", "year-context", "year-photos", "year-travel-stats",
-          "year-structure", "year-design", "year-edit-review", "year-publish", "year-feedback")
+          "year-structure", "year-design", "year-edit-review", "year-publish",
+          "year-publish-cloudflare", "year-feedback")
 
 def public_files(suffix):
     """Only enumerate the known public starter surface, never private imports."""

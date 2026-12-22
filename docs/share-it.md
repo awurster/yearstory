@@ -37,6 +37,12 @@ Claude and ChatGPT may rebuild the page instead of using it as it is, so compare
 
 This is for people who are happy using a hosting dashboard. Cloudflare is the only host with steps here so far.
 
+### With a lock
+
+If you use a coding assistant such as Claude Code, ask it to follow the [Cloudflare skill](../skills/year-publish-cloudflare/SKILL.md). It asks for your address and how to lock it: a secret link, a password, or sign-in by email or Google. It can also turn a spreadsheet of people into email and WhatsApp messages for you to send. Your domain needs to be on Cloudflare.
+
+### Without a lock
+
 1. Choose **Download site (ZIP)** and leave it zipped.
 2. In Cloudflare, go to **Workers & Pages** and choose **Create application**. Pick the Pages option to **drag and drop your files** ([Cloudflare's guide](https://developers.cloudflare.com/pages/get-started/direct-upload/)).
 3. Name the project, add the ZIP and choose **Deploy site**.
